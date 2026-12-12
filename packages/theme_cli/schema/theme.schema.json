@@ -274,7 +274,7 @@
         "properties": {
           "ref": {
             "type": "string",
-            "description": "The element font: Family, gf:Family or rf:…"
+            "description": "The element font: Family, gf:Family, rf:… or lf:file:///…"
           },
           "path": {
             "type": "string"
@@ -922,6 +922,23 @@
           "type": "number"
         },
         "glassShadowSpread": {
+          "type": "number"
+        },
+        "clockMaterial": {
+          "enum": [
+            "none",
+            "gold",
+            "stitch",
+            "crayon",
+            "comic",
+            "felt",
+            "retro"
+          ]
+        },
+        "materialColor": {
+          "$ref": "#/$defs/color"
+        },
+        "materialTone": {
           "type": "number"
         },
         "surfaceTexture": {

@@ -16,6 +16,7 @@ import 'font_text_style.dart';
 import 'gradient_text.dart';
 import 'lock_element.dart';
 import 'lockscreen_clock.dart';
+import 'material_art.dart';
 import 'surface_fx.dart';
 import 'unlock_control_preview.dart';
 import 'wallpaper_glass.dart';
@@ -141,6 +142,9 @@ class _LockElementViewState extends State<LockElementView> {
       return ShortcutSetPreview(element: el, resolveImage: widget.resolveImage);
     }
     if (el.type.isAnalog) return AnalogClockPreview(element: el);
+    if (usesClockMaterial(el)) {
+      return MaterialElementView(element: el, text: clockSampleText(el));
+    }
     if (el.type.isClock) return SurfaceFx(element: el, child: _clock(el));
     if (el.type.isContainer) {
       return SurfaceFx(element: el, child: _container(el));

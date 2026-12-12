@@ -21,7 +21,7 @@ List<FontFamilyFile> listFontFamilies(Iterable<String> dirs) {
     final d = Directory(dir);
     if (!d.existsSync()) continue;
     final named = {for (final e in _catalog(dir).entries) e.value: e.key};
-    final files = d.listSync().whereType<File>().where(_isFont).toList()
+    final files = _fontFiles(d)
       ..sort((a, b) => a.path.compareTo(b.path));
     for (final f in files) {
       final family = named[p.normalize(f.path)] ?? _stemFamily(f.path);
@@ -43,7 +43,7 @@ String? findFontFile(String family, Iterable<String> dirs) {
   for (final dir in dirs) {
     final d = Directory(dir);
     if (!d.existsSync()) continue;
-    final files = d.listSync().whereType<File>().where(_isFont).toList()
+    final files = _fontFiles(d)
       ..sort((a, b) => a.path.compareTo(b.path));
     for (final f in files) {
       if (_key(_stemFamily(f.path)) == wanted) return f.path;
@@ -53,6 +53,24 @@ String? findFontFile(String family, Iterable<String> dirs) {
     }
   }
   return null;
+}
+
+/// Font files in [d] and its sub-folders (a picked folder often keeps the
+/// fonts one level down), without following links or entering hidden folders.
+List<File> _fontFiles(Directory d) {
+  final out = <File>[];
+  void walk(Directory dir) {
+    for (final e in dir.listSync(followLinks: false)) {
+      if (e is Directory) {
+        if (!p.basename(e.path).startsWith('.')) walk(e);
+      } else if (e is File && _isFont(e)) {
+        out.add(e);
+      }
+    }
+  }
+
+  walk(d);
+  return out;
 }
 
 bool _isFont(File f) {

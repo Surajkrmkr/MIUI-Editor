@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 import 'dart:ui';
 import 'dart:ui' as ui show Image;
 
@@ -21,6 +22,7 @@ import 'art/unlock_skin_art.dart';
 import 'font_text_style.dart';
 import 'gradient_text.dart';
 import 'lock_element.dart';
+import 'material_art.dart';
 import 'surface_fx.dart';
 import 'wallpaper_glass.dart';
 
@@ -106,11 +108,21 @@ class LockscreenFrameRenderer {
 
         await Future.wait(
           batch.map((frame) async {
-            final bytes = await ScreenshotController().captureFromWidget(
-              WallpaperGlassScope(images: glass, child: frame.widget),
-              context: context,
-              pixelRatio: 3,
-            );
+            final material = frame.material;
+            final Uint8List bytes;
+            if (material != null && frame.widget == null) {
+              bytes = await MaterialArt.buttonPng(material);
+            } else {
+              final capture = await ScreenshotController().captureFromWidget(
+                WallpaperGlassScope(images: glass, child: frame.widget!),
+                context: context,
+                // Materials are painted at twice the export size.
+                pixelRatio: material == null ? 3 : 6,
+              );
+              bytes = material == null
+                  ? capture
+                  : await MaterialArt.framePng(material, capture);
+            }
             await File(frame.path).writeAsBytes(bytes);
             // Progress is updated after each frame, even inside a batch,
             // because Future.wait runs them concurrently not simultaneously.
@@ -140,6 +152,10 @@ class LockscreenFrameRenderer {
       final path = pth.normalize(
         '$lsAdv${relative.startsWith('/') ? relative.substring(1) : relative}.png',
       );
+      // A material button replaces whatever icon is already there.
+      if (materialGlyphOf(el.type) != null && usesClockMaterial(el)) {
+        return [_Frame(material: el, path: path)];
+      }
       if (File(path).existsSync()) return [];
       return [
         _Frame(
@@ -151,6 +167,10 @@ class LockscreenFrameRenderer {
           path: path,
         ),
       ];
+    }
+
+    if (supportsClockMaterial(el.type) && usesClockMaterial(el)) {
+      return _materialFrames(el, lsAdv);
     }
 
     switch (el.type) {
@@ -419,6 +439,62 @@ class LockscreenFrameRenderer {
     }
   }
 
+  /// The same files a font clock writes, with plain white text that is then
+  /// painted in the material.
+  List<_Frame> _materialFrames(LockElement el, String lsAdv) {
+    String two(int i) => i.toString().padLeft(2, '0');
+    final texts = <String, String>{
+      ...switch (el.type) {
+        // hour12 is 0 at noon and midnight, so that file reads 12.
+        ElementType.hourClock => {
+          for (var i = 0; i <= 12; i++) 'hour/hour_$i': two(i == 0 ? 12 : i),
+        },
+        ElementType.minClock => {
+          for (var i = 0; i < 60; i++) 'min/min_$i': two(i),
+        },
+        ElementType.secClock => {
+          for (var i = 0; i < 60; i++) 'sec/sec_$i': two(i),
+        },
+        ElementType.dotClock => {'dot/dot': ':'},
+        ElementType.dotClock2 => {'dot/dot2': ':'},
+        ElementType.amPmClock => {'ampm/ampm_0': 'AM', 'ampm/ampm_1': 'PM'},
+        ElementType.weekClock => {
+          for (var i = 0; i < 7; i++)
+            'week/week_$i': el.isShort
+                ? AssetPaths.weekNames[i]!.substring(0, 3)
+                : el.isWrap
+                ? _wrapText(AssetPaths.weekNames[i]!)
+                : AssetPaths.weekNames[i]!,
+        },
+        ElementType.monthClock => {
+          for (var i = 0; i < 12; i++)
+            'month/month_${i + 1}': el.isShort
+                ? AssetPaths.monthNames[i]!.substring(0, 3)
+                : AssetPaths.monthNames[i]!,
+        },
+        ElementType.dateClock => {
+          for (var i = 1; i <= 31; i++) 'date/date_$i': two(i),
+        },
+        _ => const <String, String>{},
+      },
+    };
+    return [
+      for (final entry in texts.entries)
+        _Frame(
+          widget: _phoneFrame(
+            el,
+            Text(
+              entry.value,
+              textAlign: TextAlign.center,
+              style: materialTextStyle(el),
+            ),
+          ),
+          path: pth.normalize('$lsAdv${entry.key}.png'),
+          material: el,
+        ),
+    ];
+  }
+
   Widget _phoneFrame(LockElement el, Widget child) {
     // Directionality is required because captureFromWidget uses an independent
     // rendering pipeline (screenshot v3) that has no inherited widgets — without
@@ -596,7 +672,12 @@ class LockscreenFrameRenderer {
 // ── Immutable frame descriptor ────────────────────────────────────────────────
 
 class _Frame {
-  const _Frame({required this.widget, required this.path});
-  final Widget widget;
+  const _Frame({this.widget, required this.path, this.material});
+
+  /// Null for a material button, which is painted without a capture.
+  final Widget? widget;
   final String path;
+
+  /// Set when the frame is painted in this element's clock material.
+  final LockElement? material;
 }

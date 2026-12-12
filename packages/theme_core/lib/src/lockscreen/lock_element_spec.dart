@@ -134,6 +134,10 @@ class LockElementSpec {
     this.glassShadowDistance = 1.5,
     this.glassShadowAngle = 90,
     this.glassShadowSpread = 0,
+    this.clockMaterial = ClockMaterial.none,
+    this.materialColor = _clear,
+    this.materialTone = 0,
+    this.materialRecipe = '',
     this.surfaceTexture = 'none',
     this.textureScale = 1.0,
     this.textureOpacity = 0.3,
@@ -228,6 +232,19 @@ class LockElementSpec {
       glassShadowDistance,
       glassShadowAngle,
       glassShadowSpread;
+
+  /// Paints digital clocks and the themes, camera and settings icons as a
+  /// material; baked into their PNGs.
+  final ClockMaterial clockMaterial;
+
+  /// Replaces the material's main colour when not transparent.
+  final Rgba materialColor;
+
+  /// 0 picks by element (hours first colour, minutes second), 1 or 2 forces it.
+  final int materialTone;
+
+  /// The parts of a `ClockMaterial.custom` mix, as `MaterialRecipe` text.
+  final String materialRecipe;
 
   /// [IconTexture] name, baked into clock and container PNGs.
   final String surfaceTexture;
@@ -407,6 +424,10 @@ class LockElementSpec {
     'glassShadowDistance': glassShadowDistance,
     'glassShadowAngle': glassShadowAngle,
     'glassShadowSpread': glassShadowSpread,
+    'clockMaterial': clockMaterial.name,
+    'materialColor': materialColor.argb,
+    'materialTone': materialTone,
+    'materialRecipe': materialRecipe,
     'surfaceTexture': surfaceTexture,
     'textureScale': textureScale,
     'textureOpacity': textureOpacity,
@@ -550,6 +571,14 @@ class LockElementSpec {
       glassShadowDistance: dbl('glassShadowDistance', 1.5),
       glassShadowAngle: dbl('glassShadowAngle', 90),
       glassShadowSpread: dbl('glassShadowSpread', 0),
+      clockMaterial: pick(
+        ClockMaterial.values,
+        'clockMaterial',
+        ClockMaterial.none,
+      ),
+      materialColor: rgba('materialColor', _clear),
+      materialTone: ((j['materialTone'] as num?)?.toInt() ?? 0).clamp(0, 2),
+      materialRecipe: j['materialRecipe'] as String? ?? '',
       surfaceTexture: j['surfaceTexture'] as String? ?? 'none',
       textureScale: dbl('textureScale', 1),
       textureOpacity: dbl('textureOpacity', 0.3),

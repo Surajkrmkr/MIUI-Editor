@@ -361,6 +361,10 @@ class _Run {
     const reference =
         'Start from get_base_spec or add a widget (list_widgets).';
     final design = DesignProfile(els);
+    // Giant-digit lockscreens are deliberately empty: no card, one text size.
+    final giant = design.elements.any(
+      (e) => e.type.isClock && e.type != ElementType.weatherIconClock && e.scale >= 2.5,
+    );
     if (design.count < DesignProfile.minElements) {
       warn(
         'lockscreen.sparse',
@@ -387,7 +391,7 @@ class _Run {
         hint: 'Add a widget from list_widgets other than music.',
       );
     }
-    if (!design.hasDecoration) {
+    if (!design.hasDecoration && !giant && !design.hasInfo) {
       warn(
         'lockscreen.no_decoration',
         at,
@@ -395,7 +399,7 @@ class _Run {
         hint: 'Add a rectangleShape, a containerBG or a png element.',
       );
     }
-    if (design.textCount >= 2 && design.fontSizes < 2) {
+    if (!giant && design.textCount >= 2 && design.fontSizes < 2) {
       warn(
         'lockscreen.one_font_size',
         at,
@@ -441,13 +445,14 @@ class _Run {
       }
     }
     _safeArea(els);
+    _widgetOverlaps(design);
     _spread(
       design,
       const {ElementType.hourClock, ElementType.minClock},
       'clock.spread',
       'The hour and minute are far apart.',
       'Keep them one compact group, about the width of a digit apart.',
-      (e) => e.fontSize * e.scale * .9,
+      (e) => e.fontSize * e.scale * 2.6 + 40,
     );
     _spread(
       design,
@@ -462,6 +467,64 @@ class _Run {
       (_) => 90,
     );
     _similar(design);
+  }
+
+  /// Estimated box of a clock or widget as (left, top, right, bottom) in
+  /// canvas units, or null when it has no useful size (backgrounds, icons).
+  static List<double>? _box(LockElementSpec e) {
+    final t = e.type;
+    double w, h;
+    if (t == ElementType.hourClock || t == ElementType.minClock) {
+      w = 33 * e.scale;
+      h = 22 * e.scale;
+    } else if ((t.isInfo || t.isContainer) && !t.isText) {
+      final k = t.isContainer ? 1.0 : 1 / 3.9;
+      w = e.width * e.scale * k;
+      h = e.height * e.scale * k;
+    } else {
+      return null;
+    }
+    return [e.dx - w / 2, e.dy - h / 2, e.dx + w / 2, e.dy + h / 2];
+  }
+
+  /// Warns when a widget sits on top of the clock digits or on another widget.
+  void _widgetOverlaps(DesignProfile design) {
+    final els = design.elements;
+    double area(List<double> b) => (b[2] - b[0]) * (b[3] - b[1]);
+    double common(List<double> a, List<double> b) {
+      final w = math.min(a[2], b[2]) - math.max(a[0], b[0]);
+      final h = math.min(a[3], b[3]) - math.max(a[1], b[1]);
+      return w <= 0 || h <= 0 ? 0 : w * h;
+    }
+
+    for (var i = 0; i < els.length; i++) {
+      final a = els[i];
+      final ta = a.type;
+      if (!(ta.isInfo || ta.isContainer) || ta.isText || ta.isMusic) continue;
+      final box = _box(a);
+      if (box == null) continue;
+      for (var j = 0; j < els.length; j++) {
+        if (i == j) continue;
+        final b = els[j];
+        final tb = b.type;
+        final isDigit = tb == ElementType.hourClock || tb == ElementType.minClock;
+        if (!isDigit && !((tb.isInfo || tb.isContainer) && !tb.isText && !tb.isMusic && j > i)) continue;
+        final other = _box(b);
+        if (other == null) continue;
+        final share = common(box, other) / math.min(area(box), area(other));
+        // A card that holds the widget is intended, not an overlap.
+        if (share > .1 && share < .9) {
+          warn(
+            'layout.overlap',
+            '/lockscreen/elements/$i',
+            '"${a.name}" covers about ${(share * 100).round()}% of '
+                '"${b.name}"; widgets should sit beside the digits, not on them.',
+            hint: 'Move it to a calm band or shrink it.',
+          );
+          break;
+        }
+      }
+    }
   }
 
   /// Warns about content under the status bar or over the gesture bar.

@@ -955,3 +955,20 @@ enum UnlockSkin {
   glassTube,
   heartbeat,
 }
+
+/// What clock digits and corner buttons are made of. See `material_paint.dart`.
+enum ClockMaterial {
+  none('None'),
+  gold('Gold foil'),
+  stitch('Embroidery'),
+  crayon('Crayon'),
+  comic('Comic 3D'),
+  felt('Felt plush'),
+  retro('Retro poster'),
+
+  /// Mixed from parts: see `MaterialRecipe`.
+  custom('Custom mix');
+
+  const ClockMaterial(this.label);
+  final String label;
+}

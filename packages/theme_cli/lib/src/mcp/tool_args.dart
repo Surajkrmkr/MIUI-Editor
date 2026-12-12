@@ -1,4 +1,5 @@
 import 'package:path/path.dart' as p;
+import 'package:theme_core/theme_core.dart' show withSavedFontsDirs;
 
 import '../root_config.dart';
 import 'mcp_server.dart';
@@ -42,11 +43,12 @@ List<String>? argStringList(Map<String, dynamic> args, String key) {
   return v.cast<String>();
 }
 
-List<String> argFontsDirs(Map<String, dynamic> args, ThemeToolContext ctx) => [
-  for (final d in argStringList(args, 'fonts_dirs') ?? const <String>[])
-    p.normalize(p.absolute(ctx.cwd.path, d)),
-  ...ctx.fontsDirs,
-];
+List<String> argFontsDirs(Map<String, dynamic> args, ThemeToolContext ctx) =>
+    withSavedFontsDirs([
+      for (final d in argStringList(args, 'fonts_dirs') ?? const <String>[])
+        p.normalize(p.absolute(ctx.cwd.path, d)),
+      ...ctx.fontsDirs,
+    ]);
 
 /// A week or folder name given as text or as a number; null when absent.
 String? argId(Map<String, dynamic> args, String key) {

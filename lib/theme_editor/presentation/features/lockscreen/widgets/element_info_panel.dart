@@ -4,6 +4,15 @@ import 'dart:ui' as ui;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:theme_core/theme_core.dart' show
+        ClockMaterial,
+        MaterialDepth,
+        MaterialDetail,
+        MaterialEdge,
+        MaterialRecipe,
+        MaterialTexture;
+import 'package:theme_raster_flutter/theme_raster_flutter.dart'
+    show materialGlyphOf, supportsClockMaterial;
 import 'package:miui_icon_generator/core/theme/app_radius.dart';
 import '../../../../../core/theme/theme_extensions.dart';
 import '../../../../domain/entities/builtin_widget_styles.dart';
@@ -547,6 +556,13 @@ class ElementInfoPanel extends ConsumerWidget {
                   ),
                 ],
               ),
+            ),
+
+          if (supportsClockMaterial(el.type) ||
+              materialGlyphOf(el.type) != null)
+            _Section(
+              title: 'MATERIAL',
+              child: _MaterialControls(element: el, notifier: n),
             ),
 
           if (el.type.isContainer ||
@@ -2944,6 +2960,207 @@ class _InfoSetPanel extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// What a clock or corner button is made of, and its colours.
+class _MaterialControls extends StatelessWidget {
+  const _MaterialControls({required this.element, required this.notifier});
+
+  final LockElement element;
+  final ElementNotifier notifier;
+
+  @override
+  Widget build(BuildContext context) {
+    final el = element;
+    final isButton = materialGlyphOf(el.type) != null;
+    final on = el.clockMaterial != ClockMaterial.none;
+    void set(LockElement Function(LockElement) change) =>
+        notifier.updateSurfaceFx(el.type, change);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DropdownButtonFormField<ClockMaterial>(
+          key: ValueKey('mat-${el.type}-${el.clockMaterial}'),
+          initialValue: el.clockMaterial,
+          isDense: true,
+          decoration: const InputDecoration(
+            labelText: 'Material',
+            isDense: true,
+          ),
+          items: [
+            for (final m in ClockMaterial.values)
+              DropdownMenuItem(value: m, child: Text(m.label)),
+          ],
+          onChanged: (v) =>
+              notifier.setClockMaterial(el.type, v ?? ClockMaterial.none),
+        ),
+        if (el.clockMaterial == ClockMaterial.custom)
+          _RecipeControls(element: el, notifier: notifier),
+        if (on) ...[
+          const SizedBox(height: 10),
+          DropdownButtonFormField<int>(
+            key: ValueKey('tone-${el.type}-${el.materialTone}'),
+            initialValue: el.materialTone,
+            isDense: true,
+            decoration: const InputDecoration(
+              labelText: 'Tone',
+              isDense: true,
+            ),
+            items: const [
+              DropdownMenuItem(value: 0, child: Text('Automatic')),
+              DropdownMenuItem(value: 1, child: Text('First (hours)')),
+              DropdownMenuItem(value: 2, child: Text('Second (minutes)')),
+            ],
+            onChanged: (v) => set((e) => e.copyWith(materialTone: v)),
+          ),
+          _ToggleRow(
+            label: 'Custom Colour',
+            value: el.materialColor.a > 0,
+            onChanged: (v) => set(
+              (e) => e.copyWith(
+                materialColor: v
+                    ? const Color(0xFF2E7DD7)
+                    : const Color(0x00000000),
+              ),
+            ),
+          ),
+          if (el.materialColor.a > 0)
+            _ColorBtn(
+              color: el.materialColor,
+              label: 'Material Colour',
+              onChanged: (c) =>
+                  set((e) => e.copyWith(materialColor: c.withValues(alpha: 1))),
+            ),
+          if (isButton) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: _ColorBtn(
+                    color: el.color,
+                    label: 'Icon',
+                    onChanged: (c) => set((e) => e.copyWith(color: c)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _ColorBtn(
+                    color: el.colorSecondary,
+                    label: 'Icon Shadow',
+                    onChanged: (c) => set((e) => e.copyWith(colorSecondary: c)),
+                  ),
+                ),
+              ],
+            ),
+          ] else
+            const Padding(
+              padding: EdgeInsets.only(top: 6),
+              child: Text(
+                'A material replaces the colour, glass and texture settings.',
+                style: TextStyle(fontSize: 11),
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The parts of a custom material mix.
+class _RecipeControls extends StatelessWidget {
+  const _RecipeControls({required this.element, required this.notifier});
+
+  final LockElement element;
+  final ElementNotifier notifier;
+
+  @override
+  Widget build(BuildContext context) {
+    final el = element;
+    final recipe = MaterialRecipe.parse(el.materialRecipe);
+    void set(MaterialRecipe next) =>
+        notifier.setMaterialRecipe(el.type, next.toString());
+
+    Widget part<T extends Enum>(
+      String label,
+      List<T> values,
+      T value,
+      MaterialRecipe Function(T) change,
+    ) => Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: DropdownButtonFormField<T>(
+        key: ValueKey('mix-${el.type}-$label-$value'),
+        initialValue: value,
+        isDense: true,
+        decoration: InputDecoration(labelText: label, isDense: true),
+        items: [
+          for (final v in values)
+            DropdownMenuItem(
+              value: v,
+              child: Text('${v.name[0].toUpperCase()}${v.name.substring(1)}'),
+            ),
+        ],
+        onChanged: (v) => v == null ? null : set(change(v)),
+      ),
+    );
+
+    Widget color(
+      String label,
+      int value,
+      MaterialRecipe Function(int) change,
+    ) => Expanded(
+      child: _ColorBtn(
+        color: Color(0xFF000000 | value),
+        label: label,
+        onChanged: (c) => set(change(c.toARGB32() & 0xFFFFFF)),
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        part(
+          'Texture',
+          MaterialTexture.values,
+          recipe.texture,
+          (v) => recipe.copyWith(texture: v),
+        ),
+        part(
+          'Edge',
+          MaterialEdge.values,
+          recipe.edge,
+          (v) => recipe.copyWith(edge: v),
+        ),
+        part(
+          'Depth',
+          MaterialDepth.values,
+          recipe.depth,
+          (v) => recipe.copyWith(depth: v),
+        ),
+        part(
+          'Detail',
+          MaterialDetail.values,
+          recipe.detail,
+          (v) => recipe.copyWith(detail: v),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            color('Face', recipe.fill, (v) => recipe.copyWith(fill: v)),
+            const SizedBox(width: 10),
+            color('Second', recipe.second, (v) => recipe.copyWith(second: v)),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            color('Line', recipe.line, (v) => recipe.copyWith(line: v)),
+            const SizedBox(width: 10),
+            color('Depth', recipe.shade, (v) => recipe.copyWith(shade: v)),
+          ],
+        ),
+      ],
     );
   }
 }

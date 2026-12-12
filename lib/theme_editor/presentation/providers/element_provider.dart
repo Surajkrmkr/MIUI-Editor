@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:theme_core/theme_core.dart' show ClockMaterial;
 import '../../domain/entities/element_widget.dart';
 import '../../domain/entities/builtin_widget_styles.dart';
 import '../../domain/entities/widget_style.dart';
@@ -899,6 +900,31 @@ class ElementNotifier extends Notifier<ElementState> {
       _change(t, (e) => e.copyWith(useSeparateColors: v));
   void updateSurfaceFx(ElementType t, LockElement Function(LockElement) f) =>
       _change(t, f);
+
+  /// A material change on one digital clock applies to all of them, so hour,
+  /// minute and colon match; a corner button changes on its own.
+  void setClockMaterial(ElementType t, ClockMaterial material) =>
+      _changeClocks(t, (e) => e.copyWith(clockMaterial: material));
+
+  /// Same, for the parts of a custom mix.
+  void setMaterialRecipe(ElementType t, String recipe) =>
+      _changeClocks(t, (e) => e.copyWith(materialRecipe: recipe));
+
+  void _changeClocks(ElementType t, LockElement Function(LockElement) change) {
+    if (!_gradientTextTypes.contains(t)) {
+      _change(t, change);
+      return;
+    }
+    _record();
+    state = state.copyWith(
+      elements: [
+        for (final e in state.elements)
+          _gradientTextTypes.contains(e.type) ? change(e) : e,
+      ],
+      undoCount: _history.length,
+      redoCount: 0,
+    );
+  }
 
   /// Tilts every clock text element alike, so they read as one surface.
   void setPerspectiveTilt(double v) {

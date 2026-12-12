@@ -93,6 +93,10 @@ class LockElement {
     this.glassShadowDistance = 1.5,
     this.glassShadowAngle = 90,
     this.glassShadowSpread = 0,
+    this.clockMaterial = ClockMaterial.none,
+    this.materialColor = const Color(0x00000000),
+    this.materialTone = 0,
+    this.materialRecipe = '',
     this.surfaceTexture = IconTexture.none,
     this.textureScale = 1.0,
     this.textureOpacity = 0.3,
@@ -287,6 +291,12 @@ class LockElement {
   );
 
   /// Icon-style texture, clipped to the clock glyphs / container.
+  /// See [LockElementSpec.clockMaterial].
+  final ClockMaterial clockMaterial;
+  final Color materialColor;
+  final int materialTone;
+  final String materialRecipe;
+
   final IconTexture surfaceTexture;
   final double textureScale, textureOpacity;
 
@@ -379,6 +389,10 @@ class LockElement {
     double? glassShadowDistance,
     double? glassShadowAngle,
     double? glassShadowSpread,
+    ClockMaterial? clockMaterial,
+    Color? materialColor,
+    int? materialTone,
+    String? materialRecipe,
     IconTexture? surfaceTexture,
     double? textureScale,
     double? textureOpacity,
@@ -470,6 +484,10 @@ class LockElement {
     glassShadowDistance: glassShadowDistance ?? this.glassShadowDistance,
     glassShadowAngle: glassShadowAngle ?? this.glassShadowAngle,
     glassShadowSpread: glassShadowSpread ?? this.glassShadowSpread,
+    clockMaterial: clockMaterial ?? this.clockMaterial,
+    materialColor: materialColor ?? this.materialColor,
+    materialTone: materialTone ?? this.materialTone,
+    materialRecipe: materialRecipe ?? this.materialRecipe,
     surfaceTexture: surfaceTexture ?? this.surfaceTexture,
     textureScale: textureScale ?? this.textureScale,
     textureOpacity: textureOpacity ?? this.textureOpacity,
@@ -562,6 +580,10 @@ class LockElement {
     'glassShadowDistance': glassShadowDistance,
     'glassShadowAngle': glassShadowAngle,
     'glassShadowSpread': glassShadowSpread,
+    'clockMaterial': clockMaterial.name,
+    'materialColor': materialColor.toARGB32(),
+    'materialTone': materialTone,
+    'materialRecipe': materialRecipe,
     'surfaceTexture': surfaceTexture.name,
     'textureScale': textureScale,
     'textureOpacity': textureOpacity,
@@ -698,6 +720,12 @@ class LockElement {
     glassShadowDistance: (j['glassShadowDistance'] as num?)?.toDouble() ?? 1.5,
     glassShadowAngle: (j['glassShadowAngle'] as num?)?.toDouble() ?? 90,
     glassShadowSpread: (j['glassShadowSpread'] as num?)?.toDouble() ?? 0,
+    clockMaterial:
+        ClockMaterial.values.asNameMap()[j['clockMaterial']] ??
+        ClockMaterial.none,
+    materialColor: Color((j['materialColor'] as num?)?.toInt() ?? 0),
+    materialTone: (j['materialTone'] as num?)?.toInt() ?? 0,
+    materialRecipe: j['materialRecipe'] as String? ?? '',
     surfaceTexture:
         IconTexture.values.asNameMap()[j['surfaceTexture']] ?? IconTexture.none,
     textureScale: (j['textureScale'] as num?)?.toDouble() ?? 1,

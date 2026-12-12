@@ -8,6 +8,7 @@ import 'package:theme_core/theme_core.dart';
 import 'lock_element_spec_bridge.dart';
 import 'lockscreen_canvas.dart';
 import 'lockscreen_clock.dart';
+import 'material_art.dart';
 
 /// The time previews show: a classic 10:09 so every spec's image is the same
 /// from run to run.
@@ -34,6 +35,8 @@ class LockscreenPreviewRenderer {
     lockscreenNow = () => _previewTime;
     try {
       final wallpaper = _wallpaper(layout);
+      await MaterialArt.preload([for (final e in elements) e.toLockElement()]);
+      if (!context.mounted) return const ExportFailure('Preview cancelled');
       final bg = File(p.join(layout.lockscreenAdvance, 'bg.png'));
       final canvas = LockscreenCanvas(
         elements: [for (final e in elements) e.toLockElement()],

@@ -23,6 +23,7 @@ export 'src/lockscreen/lock_element_view.dart'
     show LockElementView, LockscreenImageResolver, noLockscreenImages;
 export 'src/lockscreen/lockscreen_canvas.dart';
 export 'src/lockscreen/lockscreen_preview_renderer.dart';
+export 'src/lockscreen/material_art.dart';
 export 'src/lockscreen/unlock_control_preview.dart';
 export 'src/lockscreen/lockscreen_clock.dart';
 export 'src/lockscreen/surface_fx.dart';

@@ -47,3 +47,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Local-only abhishek material clock samples for the theme MCP
+/packages/theme_cli/rules/material-samples/

@@ -6,6 +6,7 @@ import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 import 'package:theme_core/theme_core.dart';
 
+import '../depth.dart';
 import 'mcp_server.dart';
 import 'tool_args.dart';
 import 'tool_context.dart';
@@ -59,8 +60,44 @@ List<McpTool> libraryTools(ThemeToolContext ctx) => [
           'fonts': fonts,
           if (fonts.isEmpty)
             'hint':
-                'No font files found. Set THEME_FONTS_DIR or pass '
-                'fonts_dirs.',
+                'No font files found. Call set_fonts_dir with the folder that '
+                'holds the .ttf/.otf files (sub-folders are searched), or '
+                'set THEME_FONTS_DIR, or pass fonts_dirs.',
+        }),
+      );
+    },
+  ),
+  McpTool(
+    name: 'set_fonts_dir',
+    description:
+        'Saves the folder that holds the designer\'s font files (.ttf and '
+        '.otf, sub-folders included) so list_fonts, validate_spec and '
+        'build_theme find them from now on, in every session. The editor\'s '
+        'font picker saves the same folder when a local folder is chosen.',
+    inputSchema: const {
+      'type': 'object',
+      'properties': {
+        'folder': {
+          'type': 'string',
+          'description': 'Absolute path of the font folder.',
+        },
+      },
+      'required': ['folder'],
+    },
+    handler: (args, progress) async {
+      final folder = args['folder'];
+      if (folder is! String || folder.trim().isEmpty) {
+        throw const ToolException('folder must be the path of a folder.');
+      }
+      if (!saveFontsDir(p.normalize(p.absolute(ctx.cwd.path, folder.trim())))) {
+        throw ToolException('Could not save $folder: it is not a folder.');
+      }
+      final dirs = argFontsDirs(const {}, ctx);
+      return ToolResult(
+        jsonEncode({
+          'saved': dirs.first == p.normalize(p.absolute(ctx.cwd.path, folder.trim())),
+          'dirs': dirs,
+          'families': listFontFamilies(dirs).length,
         }),
       );
     },
@@ -195,6 +232,70 @@ List<McpTool> libraryTools(ThemeToolContext ctx) => [
           ),
         ],
       );
+    },
+  ),
+  McpTool(
+    name: 'make_depth',
+    description:
+        'Cuts the foreground subject out of a wallpaper for a depthLayer '
+        '(the subject then sits in front of the clock digits). Writes '
+        '<assets_dir>/depth/depthLayer.png and returns a picture of the '
+        'cutout over magenta: LOOK at it. Use depth only when the edge is '
+        'clean and the subject overlaps the digits; if the subject covers '
+        'under 4% or over 70% of the picture, or the edge is ragged, skip '
+        'it. Then add {"type":"depthLayer","width":1440,"height":3200,'
+        '"path":"","isLocked":true} after the clocks and set the '
+        'lockscreen assetsDir to <assets_dir>. First use needs '
+        'packages/theme_cli/tool/setup_depth.sh run once.',
+    inputSchema: const {
+      'type': 'object',
+      'properties': {
+        'folder': {'type': 'string', 'description': 'Wallpaper folder, e.g. 2.'},
+        'name': {
+          'type': 'string',
+          'description': 'Wallpaper name from list_wallpapers.',
+        },
+        'path': {'type': 'string', 'description': 'Or an image file path.'},
+        'assets_dir': {
+          'type': 'string',
+          'description':
+              'The theme\'s lockscreen assetsDir (a copy of the base '
+              'lockscreen assets); depth/depthLayer.png is written inside.',
+        },
+      },
+      'required': ['assets_dir'],
+    },
+    handler: (args, progress) async {
+      final file = _wallpaperFile(args, ctx);
+      final assets = argPath(args, 'assets_dir', ctx, required: true)!;
+      final out = p.join(assets, 'depth', 'depthLayer.png');
+      final preview = p.join(
+        Directory.systemTemp.path,
+        'depth-check-${p.basenameWithoutExtension(file.path)}.png',
+      );
+      try {
+        final r = await DepthRunner(
+          rootPath: ctx.root?.path,
+          projectPath: ctx.project,
+        ).cut(file.path, out, preview: preview);
+        final info = r.toJson();
+        final verdict = r.coverage < .04
+            ? 'Subject too small: skip depth.'
+            : r.coverage > .70
+            ? 'Subject fills the picture: skip depth.'
+            : 'Judge the edge in the picture before using it.';
+        return ToolResult(
+          jsonEncode({...info, 'verdict': verdict}),
+          images: [
+            ToolImage(
+              File(preview).readAsBytesSync(),
+              mimeType: 'image/png',
+            ),
+          ],
+        );
+      } on DepthException catch (e) {
+        throw ToolException(e.message);
+      }
     },
   ),
   McpTool(

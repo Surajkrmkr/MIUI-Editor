@@ -1,3 +1,4 @@
+import 'package:theme_core/theme_core.dart' show saveFontsDir;
 import 'dart:convert';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -181,6 +182,7 @@ class LocalFontFolderNotifier extends Notifier<String?> {
         .setString(preferenceKey, folder);
     if (!saved) throw StateError('Could not save the font folder');
     state = folder;
+    saveFontsDir(folder); // lets the theme CLI and the AI use the same folder
     ref.invalidate(localFontListProvider);
   }
 }

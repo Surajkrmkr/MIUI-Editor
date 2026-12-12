@@ -441,6 +441,7 @@ class LockscreenSpec {
     'tickerSource': TickerSource.values,
     'gaugeStyle': GaugeStyle.values,
     'surfaceTexture': IconTexture.values,
+    'clockMaterial': ClockMaterial.values,
     'gradientType': GradientType.values,
     'animation': ElementAnimation.values,
   };
@@ -456,6 +457,7 @@ class LockscreenSpec {
     'strokeColor',
     'strokeColorDigit1',
     'strokeColorDigit2',
+    'materialColor',
   ];
 
   /// Element keys holding an alignment.
