@@ -5,16 +5,26 @@ import 'package:args/command_runner.dart';
 import 'package:path/path.dart' as p;
 import 'package:theme_core/theme_core.dart';
 
+import 'batch_runner.dart' show discoverSpecs;
 import 'exit_codes.dart';
 import 'fonts_dirs.dart';
 import 'preview_command.dart';
 import 'sidecar.dart';
 import 'sidecar_options.dart';
+import 'tags.dart';
+import 'ui/terminal_ui.dart';
+import 'ui/wizard.dart';
 
 /// `theme build <spec>... --out <dir>`: validates each spec, then builds the
 /// valid ones in a single Flutter render process.
 class BuildCommand extends Command<int> {
-  BuildCommand(this._out, this._err, this._cwd, this._sidecarOverride) {
+  BuildCommand(
+    this._out,
+    this._err,
+    this._cwd,
+    this._sidecarOverride,
+    this._ui,
+  ) {
     argParser
       ..addOption(
         'out',
@@ -38,6 +48,13 @@ class BuildCommand extends Command<int> {
         help:
             'Also write <out>/<name>.preview.png (home screen) and '
             '<name>.lockscreen.png.',
+      )
+      ..addFlag(
+        'tags',
+        defaultsTo: true,
+        help:
+            'Write <out>/$tagsFolderName/<name>.txt with tags picked from each '
+            'lockscreen.',
       );
     addSidecarOptions(argParser);
     addFontsDirOption(argParser);
@@ -46,6 +63,7 @@ class BuildCommand extends Command<int> {
   final StringSink _out, _err;
   final Directory _cwd;
   final Sidecar? _sidecarOverride;
+  final TerminalUi _ui;
 
   @override
   String get name => 'build';
@@ -59,11 +77,21 @@ class BuildCommand extends Command<int> {
 
   @override
   Future<int> run() async {
-    final specs = argResults!.rest;
-    if (specs.isEmpty) usageException('Give at least one spec file.');
-    final outOption = argResults!['out'] as String?;
-    if (outOption == null) usageException('Missing --out <dir>.');
+    var specs = argResults!.rest;
+    var outOption = argResults!['out'] as String?;
+    var withPreview = argResults!['preview'] as bool;
     final json = argResults!['json'] as bool;
+    if (specs.isEmpty && !json && _ui.canPrompt) {
+      specs = discoverSpecs(askSpecs(_ui, _cwd) ?? const [], _cwd);
+      if (specs.isNotEmpty && outOption == null) {
+        outOption = _ui.prompt('Output folder', defaultValue: 'out');
+      }
+      if (specs.isNotEmpty) {
+        withPreview = _ui.confirm('Also write preview images?');
+      }
+    }
+    if (specs.isEmpty) usageException('Give at least one spec file.');
+    if (outOption == null) usageException('Missing --out <dir>.');
     final outDir = p.normalize(p.absolute(_cwd.path, outOption));
 
     final specPaths = [
@@ -104,7 +132,7 @@ class BuildCommand extends Command<int> {
             id: e.path,
             spec: e.path,
             outDir: outDir,
-            preview: argResults!['preview'] as bool,
+            preview: withPreview,
             fontsDirs: fontsDirs,
           ),
     ];
@@ -115,7 +143,26 @@ class BuildCommand extends Command<int> {
       if (sidecar == null) {
         sidecarError = noProjectMessage;
       } else {
-        final outcome = await sidecar.run(jobs);
+        final bar = json ? _ui.bar() : _ui.bar(total: jobs.length);
+        if (!json) bar.start('starting the render process');
+        final SidecarOutcome outcome;
+        try {
+          var finished = 0;
+          outcome = await sidecar.run(
+            jobs,
+            onResult: (r) {
+              finished++;
+              bar.update(
+                done: finished,
+                current: finished < jobs.length
+                    ? 'building ${p.basename(jobs[finished].spec)}'
+                    : 'finishing',
+              );
+            },
+          );
+        } finally {
+          bar.finish();
+        }
         sidecarError = outcome.launchError;
         final byId = {for (final r in outcome.results) r.id: r};
         for (final e in entries.where((e) => e.valid)) {
@@ -130,7 +177,7 @@ class BuildCommand extends Command<int> {
       }
     }
 
-    if (argResults!['preview'] as bool) {
+    if (withPreview) {
       for (final e in entries) {
         final r = e.result;
         final workspace = r?.workspace;
@@ -141,6 +188,27 @@ class BuildCommand extends Command<int> {
           e.preview = writeHomePreview(workspace, outDir);
         } on AppException catch (ex) {
           e.previewError ??= ex.message;
+        }
+      }
+    }
+
+    final catalog = argResults!['tags'] as bool
+        ? TagCatalog.ofProject(project)
+        : null;
+    if (catalog != null) {
+      for (final e in entries) {
+        final workspace = e.result?.workspace;
+        if (e.result?.ok != true || workspace == null) continue;
+        try {
+          final input = TagInput.ofWorkspace(workspace);
+          e.tags = suggestTags(input, catalog);
+          e.tagsFile = writeTagsFile(
+            p.join(outDir, tagsFolderName),
+            input.title,
+            e.tags!,
+          );
+        } on Object {
+          // Tags are a convenience; the theme itself is fine.
         }
       }
     }
@@ -186,30 +254,38 @@ class BuildCommand extends Command<int> {
     }
     final report = e.report!;
     for (final i in report.issues) {
-      final sev = i.severity == IssueSeverity.error ? 'error  ' : 'warning';
+      final sev = i.severity == IssueSeverity.error
+          ? _ui.bad('error  ')
+          : _ui.warn('warning');
       _out.writeln(
-        '$name: $sev ${i.path.isEmpty ? '/' : i.path}: ${i.message} [${i.code}]',
+        '$name: $sev ${i.path.isEmpty ? '/' : i.path}: ${i.message} '
+        '${_ui.dim('[${i.code}]')}',
       );
-      if (i.hint != null) _out.writeln('        ${i.hint}');
+      if (i.hint != null) _out.writeln('        ${_ui.dim(i.hint!)}');
     }
     if (!report.ok) {
-      _out.writeln('$name: invalid (${report.errorCount} error(s))');
+      _out.writeln(
+        '$name: ${_ui.bad('invalid')} (${report.errorCount} error(s))',
+      );
     } else if (e.result == null) {
-      _out.writeln('$name: not built');
+      _out.writeln('$name: ${_ui.warn('not built')}');
     } else if (e.result!.ok) {
       _out.writeln(
-        '$name: built ${e.result!.mtz} (${e.result!.seconds.toStringAsFixed(1)}s)',
+        '$name: ${_ui.ok('built')} ${e.result!.mtz} (${e.result!.seconds.toStringAsFixed(1)}s)',
       );
       if (e.preview != null) _out.writeln('$name: preview ${e.preview}');
       if (e.lockscreenPreview != null) {
         _out.writeln('$name: preview ${e.lockscreenPreview}');
+      }
+      if (e.tagsFile != null) {
+        _out.writeln('$name: tags ${e.tags!.join(',')} -> ${e.tagsFile}');
       }
       if (e.previewError != null) {
         _out.writeln('$name: preview failed: ${e.previewError}');
       }
     } else {
       _out.writeln(
-        '$name: build failed [${e.result!.errorCode}] ${e.result!.message}',
+        '$name: ${_ui.bad('build failed')} [${e.result!.errorCode}] ${e.result!.message}',
       );
     }
   }
@@ -223,6 +299,8 @@ class _Entry {
   ValidationReport? report;
   BuildJobResult? result;
   String? preview, lockscreenPreview, previewError;
+  List<String>? tags;
+  String? tagsFile;
 
   bool get valid => readError == null && report != null && report!.ok;
 
@@ -242,6 +320,8 @@ class _Entry {
     if (result?.workspace != null) 'workspace': result!.workspace,
     if (preview != null) 'preview': preview,
     if (lockscreenPreview != null) 'lockscreenPreview': lockscreenPreview,
+    if (tags != null) 'tags': tags,
+    if (tagsFile != null) 'tagsFile': tagsFile,
     if (result != null && !result!.ok)
       'error': {'code': result!.errorCode, 'message': result!.message}
     else if (previewError != null)
