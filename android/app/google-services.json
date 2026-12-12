@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "418102476742",
+    "project_id": "wallrio-promo",
+    "storage_bucket": "wallrio-promo.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:418102476742:android:eea54662bd96886595fcc7",
+        "android_client_info": {
+          "package_name": "com.example.miui_icon_generator"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBV8k8nJln3Ep2DJWEilFC6AFvBJt0yHGg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

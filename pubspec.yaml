@@ -112,13 +112,26 @@ dependencies:
   flutter_shaders: ^0.1.3
   font_awesome_flutter: ^11.0.0
 
+  # Android hub (Theme Stats, Threads, AdMob, Play Revenue)
+  fl_chart: ^1.2.0
+  sqflite: ^2.4.2
+  workmanager: ^0.10.10
+  home_widget: ^0.10.0
+  google_sign_in: ^7.2.0
+  googleapis: ^17.0.0
+  cookie_jar: ^4.0.9
+  dio_cookie_manager: ^3.5.0
+  webview_flutter: ^4.14.1
+  local_auth: ^2.3.0
+  flutter_local_notifications: ^19.0.0
+  firebase_core: ^3.15.2
+  firebase_messaging: ^15.2.10
+
 dev_dependencies:
-  flutter_test:
-    sdk: flutter
   flutter_lints: ^3.0.1
   build_runner: ^2.4.7
   json_serializable: ^6.7.1
-  freezed: ^3.2.5
+  freezed: '>=3.2.5 <5.0.0'
 
 dependency_overrides:
   flutter_lints: ^2.0.0
@@ -128,6 +141,18 @@ dependency_overrides:
 
 # The following section is specific to Flutter packages.
 flutter:
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/hub_fonts/Manrope-Variable.ttf
+    - family: DotMatrix
+      fonts:
+        - asset: assets/hub_fonts/Silkscreen-Regular.ttf
+        - asset: assets/hub_fonts/Silkscreen-Bold.ttf
+          weight: 700
+    - family: DotGothic
+      fonts:
+        - asset: assets/hub_fonts/DotGothic16-Regular.ttf
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
@@ -161,4 +186,6 @@ flutter:
     - assets/lockscreen/weatherIcon/
     - assets/users/
     - assets/images/
+    - assets/hub_fonts/
+    - assets/hub_icons/
     - bin/

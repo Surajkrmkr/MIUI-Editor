@@ -56,7 +56,10 @@ Future<ThemeSpec?> readSavedDesign(String weekNum, String themeName) async {
 /// Puts [spec]'s profile, icon style and lockscreen into the editor. With
 /// [adoptUser] off the user already chosen stays, as when a theme is reopened.
 void applyDesign(Ref ref, ThemeSpec spec, {bool adoptUser = true}) {
-  final type = UserProfileType.values.asNameMap()[spec.meta.profile];
+  final type = UserProfileType.values.asNameMap()[spec.meta.profile] ??
+      (spec.meta.profile != null
+          ? UserProfileType.values.asNameMap()[themeUserOf(spec.meta.profile)]
+          : null);
   if (adoptUser && type != null) {
     ref.read(userProfileProvider.notifier).select(type);
   }

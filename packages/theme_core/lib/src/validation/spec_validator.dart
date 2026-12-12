@@ -705,6 +705,24 @@ class _Run {
       final entry = spec.fontFor(ref);
       if (entry == null || entry.path == null) {
         final parsed = FontRef.parse(ref);
+        final localPath = parsed.localPath;
+        if (localPath != null) {
+          final file = File(resolve(localPath));
+          if (!file.existsSync()) {
+            error(
+              'asset.missing',
+              '/fonts',
+              'Font file not found: ${file.path}',
+            );
+          } else if (!_looksLikeFont(file.readAsBytesSync())) {
+            error(
+              'font.invalid',
+              '/fonts',
+              '${file.path} is not a TrueType/OpenType font.',
+            );
+          }
+          continue;
+        }
         if (findFontFile(parsed.family, options.fontsDirs) != null) continue;
         error(
           'font.file_missing',

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'element_widget.dart';
+import 'piyush_widget_styles.dart';
+import 'profile_info_sets.dart';
+import 'risecraft_widget_styles.dart';
 import 'suraj_info_sets.dart';
 import 'suraj_widget_styles.dart';
 
@@ -767,13 +770,29 @@ final builtinClockSets = <ClockSetPreset>[
   for (final (i, set) in _sharedClockSets.indexed)
     set.forUser(styleSetUsers[i % styleSetUsers.length]),
   ...surajClockSets,
+  ...piyushClockSets,
+  ...risecraftClockSets,
 ];
 
 /// Profile-owned weather and battery sets.
-final builtinWeatherSets = <ClockSetPreset>[...surajWeatherSets];
+final builtinWeatherSets = <ClockSetPreset>[
+  ...surajWeatherSets,
+  ...subhangiWeatherSets,
+  ...rajatWeatherSets,
+  ...abhishekWeatherSets,
+  ...annapurnaWeatherSets,
+  ...piyushWeatherSets,
+  ...risecraftWeatherSets,
+];
 final builtinBatterySets = <ClockSetPreset>[
   ...surajBatterySets,
+  ...subhangiBatterySets,
+  ...rajatBatterySets,
+  ...abhishekBatterySets,
   ...annapurnaBatterySets,
+  ...annapurnaBatterySetsExtra,
+  ...piyushBatterySets,
+  ...risecraftBatterySets,
 ];
 
 /// Clock sets [user] may use; everything for the default user (null).
@@ -3622,4 +3641,16 @@ final builtinStyleSets = [
   builtinTickerStyles,
   builtinGaugeStyles,
   surajStudioStyles,
+  piyushCalendarStyleSet,
+  piyushUnlockStyleSet,
+  piyushShortcutStyleSet,
+  piyushDayStripStyleSet,
+  piyushTickerStyleSet,
+  piyushGaugeStyleSet,
+  risecraftCalendarStyleSet,
+  risecraftUnlockStyleSet,
+  risecraftShortcutStyleSet,
+  risecraftDayStripStyleSet,
+  risecraftTickerStyleSet,
+  risecraftGaugeStyleSet,
 ];

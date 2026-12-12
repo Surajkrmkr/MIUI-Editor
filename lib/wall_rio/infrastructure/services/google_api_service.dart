@@ -74,11 +74,9 @@ class GoogleApiService {
         scopes,
         (url) async {
           debugPrint('[WallRio] signIn: opening URL → $url');
-          if (await canLaunchUrl(Uri.parse(url))) {
-            await launchUrl(Uri.parse(url));
-          } else {
-            debugPrint('[WallRio] signIn: ERROR — cannot launch URL');
-          }
+          // canLaunchUrl is unreliable on Android 11+; just try to open the browser.
+          final opened = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+          if (!opened) debugPrint('[WallRio] signIn: ERROR — cannot launch URL');
         },
       );
 

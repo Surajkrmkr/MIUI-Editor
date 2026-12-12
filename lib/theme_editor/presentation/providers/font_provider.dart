@@ -9,6 +9,7 @@ import '../../data/models/unified_font.dart';
 import '../../domain/entities/user_profile.dart';
 import '../../domain/entities/element_widget.dart';
 import '../../core/utils/remote_fonts.dart';
+import '../../core/utils/local_fonts.dart';
 import 'service_providers.dart';
 
 typedef FontUsage = ({UnifiedFont font, int count});
@@ -111,7 +112,7 @@ final frequentFontsProvider = Provider<List<UnifiedFont>>((ref) {
 });
 
 final fontRemoteDsProvider = Provider<FontRemoteDataSource>(
-  (_) => FontRemoteDataSource(),
+  (ref) => FontRemoteDataSource(preferences: ref.read(sharedPrefsProvider)),
 );
 
 class FontUserNotifier extends Notifier<UserProfileType> {
@@ -168,6 +169,40 @@ final fontSourceProvider = NotifierProvider<FontSourceNotifier, FontSource>(
   FontSourceNotifier.new,
 );
 
+class LocalFontFolderNotifier extends Notifier<String?> {
+  static const preferenceKey = 'local_font_folder';
+
+  @override
+  String? build() => ref.read(sharedPrefsProvider).getString(preferenceKey);
+
+  Future<void> select(String folder) async {
+    final saved = await ref
+        .read(sharedPrefsProvider)
+        .setString(preferenceKey, folder);
+    if (!saved) throw StateError('Could not save the font folder');
+    state = folder;
+    ref.invalidate(localFontListProvider);
+  }
+}
+
+final localFontFolderProvider =
+    NotifierProvider<LocalFontFolderNotifier, String?>(
+      LocalFontFolderNotifier.new,
+    );
+
+final localFontListProvider = FutureProvider<List<UnifiedFont>>((ref) async {
+  final folder = ref.watch(localFontFolderProvider);
+  if (folder == null) return [];
+  final files = await LocalFonts.scan(folder);
+  return [
+    for (final file in files)
+      UnifiedFont.fromStorageKey(LocalFonts.storageKey(file)),
+  ]..sort(
+    (first, second) =>
+        first.name.toLowerCase().compareTo(second.name.toLowerCase()),
+  );
+});
+
 final googleFontListProvider = Provider<List<UnifiedFont>>((ref) {
   return GoogleFonts.asMap().keys
       .map(
@@ -195,6 +230,9 @@ final fontshareCatalogProvider = FutureProvider<List<UnifiedFont>>(
 
 final unifiedFontListProvider = FutureProvider<List<UnifiedFont>>((ref) async {
   final source = ref.watch(fontSourceProvider);
+  if (source == FontSource.local) {
+    return ref.watch(localFontListProvider.future);
+  }
   if (source == FontSource.frequent) {
     final fonts = ref.watch(frequentFontsProvider);
     await Future.wait([

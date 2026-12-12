@@ -12,6 +12,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/constants/path_constants.dart';
 import 'package:theme_core/theme_core.dart';
 import '../../core/utils/remote_fonts.dart';
+import '../../core/utils/local_fonts.dart';
 import '../../domain/entities/element_widget.dart';
 import '../../domain/entities/lock_element_spec_bridge.dart';
 import 'package:theme_raster_flutter/theme_raster_flutter.dart'
@@ -476,6 +477,11 @@ class LockscreenNotifier extends Notifier<LockscreenState> {
   /// Applies [elements] to the lockscreen, pre-loading any Google and catalog fonts first.
   Future<void> applyElements(List<LockElement> elements) async {
     final fonts = elements.map((e) => e.font).toSet();
+    await Future.wait(
+      fonts
+          .where((font) => LocalFonts.parse(font) != null)
+          .map(LocalFonts.ensureKey),
+    );
     await Future.wait(fonts.where(isRemoteFont).map(RemoteFonts.ensureKey));
     final gfStyles = fonts
         .where((f) => f.startsWith('gf:'))

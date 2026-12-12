@@ -129,7 +129,8 @@ Map<String, Object?> themeSpecSchema() {
             {
               'ref': {
                 'type': 'string',
-                'description': 'The element font: Family, gf:Family or rf:…',
+                'description':
+                    'The element font: Family, gf:Family, rf:… or lf:file:///…',
               },
               'path': string,
             },

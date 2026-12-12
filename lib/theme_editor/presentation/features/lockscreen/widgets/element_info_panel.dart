@@ -526,13 +526,13 @@ class ElementInfoPanel extends ConsumerWidget {
             ),
           ),
 
-          if (isGauge)
+          if (isGauge || isTicker)
             _Section(
               title: 'SCALE',
               child: Column(
                 children: [
                   _SliderRow(
-                    key: const ValueKey('gauge-scale'),
+                    key: ValueKey('${el.type.name}-scale'),
                     label: 'Scale',
                     value: el.scale,
                     min: .1,
@@ -993,6 +993,35 @@ class ElementInfoPanel extends ConsumerWidget {
                         width: (e.width / e.tickerCount * values.single)
                             .clamp(300.0, 1080.0)
                             .roundToDouble(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _SliderRow(
+                    label: 'Width',
+                    value: el.width.clamp(200, 1080).roundToDouble(),
+                    min: 200,
+                    max: 1080,
+                    decimals: 0,
+                    unit: 'px',
+                    onChanged: (value) => n.update(
+                      el.type,
+                      (element) => element.copyWith(
+                        width: value.clamp(200, 1080).roundToDouble(),
+                      ),
+                    ),
+                  ),
+                  _SliderRow(
+                    label: 'Height',
+                    value: el.height.clamp(60, 600).roundToDouble(),
+                    min: 60,
+                    max: 600,
+                    decimals: 0,
+                    unit: 'px',
+                    onChanged: (value) => n.update(
+                      el.type,
+                      (element) => element.copyWith(
+                        height: value.clamp(60, 600).roundToDouble(),
                       ),
                     ),
                   ),
@@ -2908,6 +2937,7 @@ class _InfoSetPanel extends ConsumerWidget {
                   (member) => weather
                       ? weatherSetElementTypes.contains(member.type)
                       : batterySetElementTypes.contains(member.type),
+                  orElse: () => element,
                 ),
               ),
             ),

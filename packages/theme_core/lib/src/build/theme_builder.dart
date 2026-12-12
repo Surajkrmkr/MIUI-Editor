@@ -270,9 +270,11 @@ class ThemeBuilder {
     if (fonts) {
       for (final ref in spec.requiredFontRefs) {
         final declared = spec.fontFor(ref)?.path;
+        final parsed = FontRef.parse(ref);
         final file =
             declared ??
-            findFontFile(FontRef.parse(ref).family, options.fontsDirs);
+            parsed.localPath ??
+            findFontFile(parsed.family, options.fontsDirs);
         if (file == null) {
           return (null, invalid('Font "$ref" has no file in fonts[].'));
         }
@@ -280,9 +282,7 @@ class ThemeBuilder {
         if (!File(path).existsSync()) {
           return (null, invalid('Font file not found: $path'));
         }
-        files.add(
-          FontFile(ref: ref, family: FontRef.parse(ref).family, path: path),
-        );
+        files.add(FontFile(ref: ref, family: parsed.family, path: path));
       }
     }
     return (

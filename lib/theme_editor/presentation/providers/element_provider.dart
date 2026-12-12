@@ -122,7 +122,11 @@ class ElementState {
         : null;
     if (owns == null ||
         !elements.any(
-          (item) => (item.type.isShape || item.type.isNormalText) && owns(item),
+          (item) =>
+              (item.type.isShape ||
+                  item.type.isNormalText ||
+                  item.type.isContainer) &&
+              owns(item),
         )) {
       return const [];
     }

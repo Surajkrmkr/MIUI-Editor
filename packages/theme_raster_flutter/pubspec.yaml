@@ -15,6 +15,3 @@ dependencies:
   screenshot: ^3.0.0
   theme_core: any
 
-dev_dependencies:
-  flutter_test:
-    sdk: flutter

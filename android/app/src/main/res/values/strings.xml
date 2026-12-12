@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Yesterday\'s theme downloads across active designer accounts</string>
+    <string name="widget_dashboard_description">Complete dashboard: downloads, 7-day trend, revenue &amp; top designer</string>
+    <string name="widget_earnings_description">Monetization overview: monthly revenue, flow, and pending balance</string>
+    <string name="widget_earned_description">Today\'s AdMob and Google Play earnings</string>
+</resources>

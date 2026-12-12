@@ -475,11 +475,13 @@ class _WidgetStylesPanelState extends ConsumerState<WidgetStylesPanel> {
                 value: item.id,
                 child: Row(
                   children: [
-                    Text(
-                      item.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12),
+                    Flexible(
+                      child: Text(
+                        item.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12),
+                      ),
                     ),
                     if (builtinStyleSets.any((b) => b.id == item.id) ||
                         item.user != null) ...[

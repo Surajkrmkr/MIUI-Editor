@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:miui_icon_generator/core/theme/app_radius.dart';
 import 'package:miui_icon_generator/core/theme/theme_extensions.dart';
 import '../../../core/utils/font_utils.dart';
+import '../../../core/utils/local_fonts.dart';
 import '../../../core/utils/remote_fonts.dart';
 import '../../../data/models/unified_font.dart';
 import '../../../domain/entities/element_widget.dart';
@@ -42,9 +44,39 @@ class _FontListPanelState extends ConsumerState<FontListPanel> {
     return true;
   }
 
+  Future<void> _chooseLocalFontFolder() async {
+    try {
+      final folder = await FilePicker.platform.getDirectoryPath();
+      if (folder == null || !mounted) return;
+      await ref.read(localFontFolderProvider.notifier).select(folder);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not select the font folder.')),
+        );
+      }
+    }
+  }
+
   Future<void> _applyFont(UnifiedFont font) async {
     if (_blockUnsupportedFont()) return;
     final key = font.storageKey;
+
+    if (font.source == FontSource.local) {
+      setState(() => _loadingKey = key);
+      try {
+        await LocalFonts.ensureKey(key);
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Could not load ${font.name}.')),
+          );
+        }
+        return;
+      } finally {
+        if (mounted) setState(() => _loadingKey = null);
+      }
+    }
 
     if (font.source == FontSource.google && !_loadedGoogleFonts.contains(key)) {
       if (!mounted) return;
@@ -58,11 +90,16 @@ class _FontListPanelState extends ConsumerState<FontListPanel> {
       }
     }
 
-    if (font.source.isRemoteCatalog) {
+    if (font.source.isRemoteCatalog ||
+        (font.source == FontSource.api && font.url != null)) {
       if (!mounted) return;
       setState(() => _loadingKey = key);
       try {
-        await RemoteFonts.ensureKey(key);
+        if (font.source == FontSource.api) {
+          await RemoteFonts.ensure(font.fontFamily, font.url!);
+        } else {
+          await RemoteFonts.ensureKey(key);
+        }
       } finally {
         if (mounted) setState(() => _loadingKey = null);
       }
@@ -79,6 +116,7 @@ class _FontListPanelState extends ConsumerState<FontListPanel> {
     final elState = ref.watch(elementProvider);
     final selectedUser = ref.watch(fontUserSelectionProvider);
     final source = ref.watch(fontSourceProvider);
+    final localFolder = ref.watch(localFontFolderProvider);
     final colors = context.appColors;
     final scheme = Theme.of(context).colorScheme;
     final activeFont = elState.active?.font;
@@ -106,6 +144,43 @@ class _FontListPanelState extends ConsumerState<FontListPanel> {
                 ref.read(elementProvider.notifier).toggleLinkHourMinFont(),
           ),
         ),
+
+        if (source == FontSource.local)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Tooltip(
+                      message: localFolder ?? 'Font folder',
+                      child: Text(
+                        localFolder ?? 'No folder selected',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Choose font folder',
+                    icon: const Icon(Icons.folder_open_outlined),
+                    onPressed: _chooseLocalFontFolder,
+                  ),
+                  IconButton(
+                    tooltip: 'Refresh local fonts',
+                    icon: const Icon(Icons.refresh_rounded),
+                    onPressed: localFolder == null
+                        ? null
+                        : () => ref.invalidate(localFontListProvider),
+                  ),
+                ],
+              ),
+            ),
+          ),
 
         // User profile horizontal list — only for API fonts
         if (source == FontSource.api)
@@ -169,36 +244,80 @@ class _FontListPanelState extends ConsumerState<FontListPanel> {
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  AnimatedContainer(
-                                    duration: const Duration(milliseconds: 180),
-                                    padding: const EdgeInsets.all(2),
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: isSelected
-                                            ? colors.primary
-                                            : colors.border.withAlpha(120),
-                                        width: isSelected ? 2 : 1.5,
+                                  Stack(
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      AnimatedContainer(
+                                        duration: const Duration(
+                                          milliseconds: 180,
+                                        ),
+                                        padding: const EdgeInsets.all(2),
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: isSelected
+                                                ? colors.primary
+                                                : (e.value.isPaidThemeCreator
+                                                      ? const Color(0xFFF59E0B)
+                                                      : colors.border.withAlpha(
+                                                          120,
+                                                        )),
+                                            width: isSelected
+                                                ? 2
+                                                : (e.value.isPaidThemeCreator
+                                                      ? 2.5
+                                                      : 1.5),
+                                          ),
+                                          boxShadow: isSelected
+                                              ? [
+                                                  BoxShadow(
+                                                    color: colors.primary
+                                                        .withAlpha(60),
+                                                    blurRadius: 6,
+                                                    spreadRadius: 1,
+                                                  ),
+                                                ]
+                                              : (e.value.isPaidThemeCreator
+                                                    ? [
+                                                        BoxShadow(
+                                                          color:
+                                                              const Color(
+                                                                0xFFF59E0B,
+                                                              ).withValues(
+                                                                alpha: 0.35,
+                                                              ),
+                                                          blurRadius: 6,
+                                                          spreadRadius: 1,
+                                                        ),
+                                                      ]
+                                                    : null),
+                                        ),
+                                        child: CircleAvatar(
+                                          radius: 17,
+                                          backgroundColor: colors.surface,
+                                          backgroundImage: AssetImage(
+                                            e.value.avatarAsset,
+                                          ),
+                                        ),
                                       ),
-                                      boxShadow: isSelected
-                                          ? [
-                                              BoxShadow(
-                                                color: colors.primary.withAlpha(
-                                                  60,
-                                                ),
-                                                blurRadius: 6,
-                                                spreadRadius: 1,
-                                              ),
-                                            ]
-                                          : null,
-                                    ),
-                                    child: CircleAvatar(
-                                      radius: 17,
-                                      backgroundColor: colors.surface,
-                                      backgroundImage: AssetImage(
-                                        e.value.avatarAsset,
-                                      ),
-                                    ),
+                                      if (e.value.isPaidThemeCreator)
+                                        Positioned(
+                                          top: -2,
+                                          right: -2,
+                                          child: Container(
+                                            padding: const EdgeInsets.all(1.5),
+                                            decoration: const BoxDecoration(
+                                              color: Color(0xFFF59E0B),
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: const Icon(
+                                              Icons.star_rounded,
+                                              size: 10,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
@@ -239,7 +358,9 @@ class _FontListPanelState extends ConsumerState<FontListPanel> {
               ),
             ),
           ),
-          data: (fonts) => fonts.isEmpty && source == FontSource.frequent
+          data: (fonts) =>
+              fonts.isEmpty &&
+                  (source == FontSource.frequent || source == FontSource.local)
               ? SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -247,7 +368,11 @@ class _FontListPanelState extends ConsumerState<FontListPanel> {
                       horizontal: 12,
                     ),
                     child: Text(
-                      'No frequently used fonts yet.',
+                      source == FontSource.local
+                          ? (localFolder == null
+                                ? 'No font folder selected.'
+                                : 'No TTF or OTF fonts found.')
+                          : 'No frequently used fonts yet.',
                       style: TextStyle(color: scheme.onSurfaceVariant),
                     ),
                   ),
@@ -675,6 +800,7 @@ class _FontSourceToggle extends StatelessWidget {
       FontSource.frequent => Icons.history_rounded,
       FontSource.api => Icons.brush_outlined,
       FontSource.google => Icons.font_download_outlined,
+      FontSource.local => Icons.folder_outlined,
       FontSource.fontsource => Icons.cloud_queue_rounded,
       FontSource.fontshare => Icons.share_rounded,
     };

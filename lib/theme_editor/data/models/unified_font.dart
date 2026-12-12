@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/utils/font_utils.dart';
+import '../../core/utils/local_fonts.dart';
 import '../../core/utils/remote_fonts.dart';
 
 enum FontSource {
   frequent,
   api,
   google,
+  local,
   fontsource,
   fontshare;
 
@@ -14,6 +16,7 @@ enum FontSource {
     frequent => 'Frequent',
     api => 'Custom',
     google => 'Google Fonts',
+    local => 'Local',
     fontsource => 'Fontsource',
     fontshare => 'Fontshare',
   };
@@ -40,12 +43,22 @@ class UnifiedFont {
   /// catalog fonts with `rf:` (family + URL).
   String get storageKey => switch (source) {
     FontSource.google => 'gf:$name',
+    FontSource.local => 'lf:$url',
     FontSource.fontsource ||
     FontSource.fontshare => remoteFontKey(fontFamily, url ?? ''),
     FontSource.api || FontSource.frequent => fontFamily,
   };
 
   factory UnifiedFont.fromStorageKey(String key) {
+    final local = LocalFonts.parse(key);
+    if (local != null) {
+      return UnifiedFont(
+        name: LocalFonts.displayName(local),
+        fontFamily: LocalFonts.family(local),
+        source: FontSource.local,
+        url: local.toString(),
+      );
+    }
     final remote = parseRemoteFont(key);
     if (remote != null) {
       return UnifiedFont(
@@ -87,7 +100,7 @@ class UnifiedFont {
     Color? color,
     FontWeight? fontWeight,
   }) {
-    if (source.isRemoteCatalog) {
+    if (source.isRemoteCatalog || source == FontSource.local) {
       return fontTextStyle(
         font: storageKey,
         fontSize: fontSize,
@@ -110,6 +123,9 @@ class UnifiedFont {
           fontWeight: fontWeight,
         );
       }
+    }
+    if (source == FontSource.api && url != null) {
+      RemoteFonts.ensure(fontFamily, url!);
     }
     return TextStyle(
       fontFamily: fontFamily,

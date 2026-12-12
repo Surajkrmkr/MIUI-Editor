@@ -1,14 +1,17 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:miui_icon_generator/core/theme/theme_extensions.dart';
 import 'package:path/path.dart' as p;
 import '../../providers/directory_provider.dart';
 import '../../providers/font_provider.dart';
 import '../../providers/spec_loader.dart';
 import '../../providers/tag_provider.dart';
+import '../../providers/user_profile_provider.dart';
 import '../../providers/wallpaper_provider.dart';
 import 'package:miui_icon_generator/widgets/app_icon_button.dart';
 import '../home/home_screen.dart';
+import '../splash/user_profile_screen.dart';
 import 'widgets/folder_week_options.dart';
 import 'widgets/preview_walls.dart';
 import 'widgets/settings_dialog.dart';
@@ -114,6 +117,9 @@ class _LandingScreenState extends ConsumerState<LandingScreen> {
   @override
   Widget build(BuildContext context) {
     final dirState = ref.watch(directoryProvider);
+    final activeProfile = ref.watch(activeUserProfileProvider);
+    final colors = context.appColors;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('MIUI Editor'),
@@ -121,6 +127,57 @@ class _LandingScreenState extends ConsumerState<LandingScreen> {
           onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
         ),
         actions: [
+          if (activeProfile != null) ...[
+            InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (_) => const UserProfileScreen()),
+                );
+              },
+              child: Tooltip(
+                message: 'Switch Creator Profile (${activeProfile.displayName})',
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.surfaceOverlay,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: colors.borderSubtle),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircleAvatar(
+                        radius: 12,
+                        backgroundColor: colors.bgSubtle,
+                        backgroundImage: AssetImage(activeProfile.avatarAsset),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        activeProfile.displayName,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.swap_horiz_rounded,
+                        size: 15,
+                        color: colors.textSecondary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
           IconButton(
             icon: const Icon(Icons.file_open_rounded),
             tooltip: 'Open theme spec',

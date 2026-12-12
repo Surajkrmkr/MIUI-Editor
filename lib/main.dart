@@ -2,11 +2,13 @@ import 'dart:io';
 import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player_media_kit/video_player_media_kit.dart';
 
 // ── Shared theme ──────────────────────────────────────────────────────────────
+import 'android_hub/hub_home.dart';
+import 'android_hub/theme_stats/state/providers.dart' as ts;
+import 'android_hub/theme_stats/theme_stats_module.dart' show openThemeStatsDb;
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/app_radius.dart';
@@ -47,9 +49,20 @@ void main() async {
     await startUpWindowsUtils();
   }
 
-  // Android permissions
+  // Android build = the dashboards hub only (Theme Stats, Threads, AdMob, Play Revenue).
   if (Platform.isAndroid) {
-    await [Permission.storage, Permission.manageExternalStorage].request();
+    final prefs = await SharedPreferences.getInstance();
+    final statsDb = await openThemeStatsDb();
+    runApp(
+      ProviderScope(
+        overrides: [
+          sharedPrefsProvider.overrideWithValue(prefs),
+          ts.dbProvider.overrideWithValue(statsDb),
+        ],
+        child: const AndroidHubApp(),
+      ),
+    );
+    return;
   }
 
   // Video player

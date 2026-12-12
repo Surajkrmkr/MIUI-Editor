@@ -20,24 +20,58 @@ class IconSetSelectionPanel extends ConsumerWidget {
         runSpacing: 12,
         children: kUserProfiles.entries.map((e) {
           final isSelected = selectedUser == e.key;
+          final isPaid = e.value.isPaidThemeCreator;
           return GestureDetector(
             onTap: () => ref.read(userProfileProvider.notifier).select(e.key),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isSelected ? colors.primary : Colors.transparent,
-                      width: 2,
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isSelected
+                              ? colors.primary
+                              : (isPaid
+                                  ? const Color(0xFFF59E0B)
+                                  : Colors.transparent),
+                          width: isPaid ? 2.5 : 2,
+                        ),
+                        boxShadow: [
+                          if (isPaid)
+                            BoxShadow(
+                              color: const Color(0xFFF59E0B).withValues(alpha: 0.35),
+                              blurRadius: 6,
+                            ),
+                        ],
+                      ),
+                      child: CircleAvatar(
+                        radius: 16,
+                        backgroundImage: AssetImage(e.value.avatarAsset),
+                      ),
                     ),
-                  ),
-                  child: CircleAvatar(
-                    radius: 16,
-                    backgroundImage: AssetImage(e.value.avatarAsset),
-                  ),
+                    if (isPaid)
+                      Positioned(
+                        top: -2,
+                        right: -2,
+                        child: Container(
+                          padding: const EdgeInsets.all(1.5),
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFF59E0B),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.star_rounded,
+                            size: 10,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: 4),
                 Text(

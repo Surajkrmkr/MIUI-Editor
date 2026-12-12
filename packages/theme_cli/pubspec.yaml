@@ -12,8 +12,5 @@ dependencies:
   path: ^1.8.3
   theme_core: any
 
-dev_dependencies:
-  test: ^1.25.0
-
 executables:
   theme:

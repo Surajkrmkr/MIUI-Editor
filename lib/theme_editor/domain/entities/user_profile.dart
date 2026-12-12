@@ -1,9 +1,11 @@
 enum UserProfileType {
-  suraj,
   subhangi,
+  annapurna,
+  suraj,
   rajat,
   abhishek,
-  annapurna,
+  piyush,
+  risecraft,
   defaultUser,
 }
 
@@ -15,6 +17,8 @@ class UserProfile {
     required this.fontApiUrl,
     required this.displayName,
     required this.authorTag,
+    this.isPaidThemeCreator = false,
+    this.frameAsset,
   });
 
   final UserProfileType type;
@@ -23,9 +27,31 @@ class UserProfile {
   final String fontApiUrl;
   final String displayName;
   final String authorTag;
+  final bool isPaidThemeCreator;
+  final String? frameAsset;
 }
 
 const Map<UserProfileType, UserProfile> kUserProfiles = {
+  UserProfileType.subhangi: UserProfile(
+    type: UserProfileType.subhangi,
+    iconFolder: 'u2',
+    avatarAsset: 'assets/users/subhangi.png',
+    frameAsset: 'assets/users/frame_subhangi_food.png',
+    fontApiUrl: 'https://gitlab.com/piyushkpv/font-api/-/raw/main/fonts.json',
+    displayName: 'Subhangi',
+    authorTag: 'Subhangi',
+    isPaidThemeCreator: true,
+  ),
+  UserProfileType.annapurna: UserProfile(
+    type: UserProfileType.annapurna,
+    iconFolder: 'u5',
+    avatarAsset: 'assets/users/annapurna.png',
+    frameAsset: 'assets/users/frame_annapurna_panda.png',
+    fontApiUrl: 'https://gitlab.com/piyushkpv/font-api/-/raw/main/fonts.json',
+    displayName: 'Annapurna',
+    authorTag: 'Annapurna',
+    isPaidThemeCreator: true,
+  ),
   UserProfileType.suraj: UserProfile(
     type: UserProfileType.suraj,
     iconFolder: 'u1',
@@ -33,14 +59,6 @@ const Map<UserProfileType, UserProfile> kUserProfiles = {
     fontApiUrl: 'https://gitlab.com/Surajkrmkr/font-api/-/raw/main/fonts.json',
     displayName: 'Suraj',
     authorTag: 'Sj',
-  ),
-  UserProfileType.subhangi: UserProfile(
-    type: UserProfileType.subhangi,
-    iconFolder: 'u2',
-    avatarAsset: 'assets/users/subhangi.png',
-    fontApiUrl: 'https://gitlab.com/piyushkpv/shadowgirl/-/raw/main/fonts.json',
-    displayName: 'Subhangi',
-    authorTag: 'Subhangi',
   ),
   UserProfileType.rajat: UserProfile(
     type: UserProfileType.rajat,
@@ -58,12 +76,20 @@ const Map<UserProfileType, UserProfile> kUserProfiles = {
     displayName: 'Abhishek',
     authorTag: 'Abhishek',
   ),
-  UserProfileType.annapurna: UserProfile(
-    type: UserProfileType.annapurna,
-    iconFolder: 'u5',
-    avatarAsset: 'assets/users/sumit.png',
-    fontApiUrl: 'https://gitlab.com/Surajkrmkr/font-api/-/raw/main/fonts.json',
-    displayName: 'Annapurna',
-    authorTag: 'Annapurna',
+  UserProfileType.piyush: UserProfile(
+    type: UserProfileType.piyush,
+    iconFolder: 'u6',
+    avatarAsset: 'assets/users/piyush.png',
+    fontApiUrl: 'https://gitlab.com/piyushkpv/font-api/-/raw/main/fonts.json',
+    displayName: 'Piyush KPV',
+    authorTag: 'Piyush KPV',
+  ),
+  UserProfileType.risecraft: UserProfile(
+    type: UserProfileType.risecraft,
+    iconFolder: 'u7',
+    avatarAsset: 'assets/users/risecraft.png',
+    fontApiUrl: 'https://gitlab.com/piyushkpv/font-api/-/raw/main/fonts.json',
+    displayName: 'RiseCraft',
+    authorTag: 'RiseCraft',
   ),
 };

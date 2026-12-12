@@ -4,13 +4,13 @@
       "type": "stdio",
       "command": "dart",
       "args": [
-        "/Users/surajkrmkr/Github/miui_editor/packages/theme_cli/bin/theme.dart",
+        "/Users/piyush/Dev-Tools/MIUI-Editor/packages/theme_cli/bin/theme.dart",
         "mcp"
       ],
       "env": {
-        "THEME_ROOT": "/Users/surajkrmkr/Storage/Xiaomi Contract",
-        "THEME_FONTS_DIR": "/Users/surajkrmkr/Github/font-api/fonts",
-        "FLUTTER": "/Users/surajkrmkr/Dev/flutter/bin/flutter"
+        "THEME_ROOT": "/Users/piyush/XiaomiContract",
+        "THEME_FONTS_DIR": "/Users/piyush/Dev-Tools/font-api",
+        "FLUTTER": "/Users/piyush/Flutter/flutter/bin//flutter"
       }
     }
   }

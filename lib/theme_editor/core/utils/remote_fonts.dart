@@ -20,6 +20,19 @@ bool isRemoteFont(String font) => font.startsWith(rfPrefix);
 /// Downloads, disk-caches and registers remote TTF/OTF fonts once per family.
 abstract final class RemoteFonts {
   static final Map<String, Future<void>> _loads = {};
+  static final Map<String, String> _apiUrls = {};
+  static final Set<String> _requestedApiFonts = {};
+
+  static void registerApiFont(String family, String url) {
+    _apiUrls[family] = url;
+    if (_requestedApiFonts.contains(family)) ensure(family, url);
+  }
+
+  static void ensureApiFont(String family) {
+    _requestedApiFonts.add(family);
+    final url = _apiUrls[family];
+    if (url != null) ensure(family, url);
+  }
 
   static Future<void> ensure(String family, String url) =>
       _loads.putIfAbsent(family, () async {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:theme_raster_flutter/theme_raster_flutter.dart' as raster;
 import 'remote_fonts.dart';
+import 'local_fonts.dart';
 
 export 'package:theme_raster_flutter/theme_raster_flutter.dart'
     show fontTextStyle;
@@ -34,6 +35,17 @@ TextStyle appFontTextStyle({
   FontWeight? fontWeight,
   double? height,
 }) {
+  final local = LocalFonts.parse(font);
+  if (local != null) {
+    LocalFonts.ensurePreview(font);
+    return TextStyle(
+      fontFamily: LocalFonts.family(local),
+      fontSize: fontSize,
+      color: color,
+      fontWeight: fontWeight,
+      height: height,
+    );
+  }
   final remote = parseRemoteFont(font);
   if (remote != null) {
     // Text relayouts automatically once the engine registers the font.
@@ -64,6 +76,7 @@ TextStyle appFontTextStyle({
       );
     }
   }
+  RemoteFonts.ensureApiFont(font);
   return TextStyle(
     fontFamily: font,
     fontSize: fontSize,
