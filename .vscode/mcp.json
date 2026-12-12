@@ -3,15 +3,8 @@
     "theme-cli": {
       "type": "stdio",
       "command": "dart",
-      "args": [
-        "/Users/piyush/Dev-Tools/MIUI-Editor/packages/theme_cli/bin/theme.dart",
-        "mcp"
-      ],
-      "env": {
-        "THEME_ROOT": "/Users/piyush/XiaomiContract",
-        "THEME_FONTS_DIR": "/Users/piyush/Dev-Tools/font-api",
-        "FLUTTER": "/Users/piyush/Flutter/flutter/bin//flutter"
-      }
+      "args": ["${workspaceFolder}/packages/theme_cli/bin/theme.dart", "mcp"],
+      "envFile": "${workspaceFolder}/.vscode/mcp.env"
     }
   }
 }
