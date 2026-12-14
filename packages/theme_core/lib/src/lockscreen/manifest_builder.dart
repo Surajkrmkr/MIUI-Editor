@@ -176,21 +176,25 @@ class ManifestBuilder {
           GaugeLayout.of(e).usesCompass,
     )) {
       // Heading in degrees from the orientation sensor, for compass gauges.
-      doc.findAllElements('VariableBinders').single.children.add(
-        XmlElement(
-          XmlName('SensorBinder'),
-          [
-            XmlAttribute(XmlName('type'), 'orientation'),
-            XmlAttribute(XmlName('delay'), '2'),
-          ],
-          [
-            XmlElement(XmlName('Variable'), [
-              XmlAttribute(XmlName('name'), 'gauge_azimuth'),
-              XmlAttribute(XmlName('index'), '0'),
-            ]),
-          ],
-        ),
-      );
+      doc
+          .findAllElements('VariableBinders')
+          .single
+          .children
+          .add(
+            XmlElement(
+              XmlName('SensorBinder'),
+              [
+                XmlAttribute(XmlName('type'), 'orientation'),
+                XmlAttribute(XmlName('delay'), '2'),
+              ],
+              [
+                XmlElement(XmlName('Variable'), [
+                  XmlAttribute(XmlName('name'), 'gauge_azimuth'),
+                  XmlAttribute(XmlName('index'), '0'),
+                ]),
+              ],
+            ),
+          );
     }
     if (elements.any(
       (element) =>
@@ -636,13 +640,19 @@ class ManifestBuilder {
     }
 
     if (el.type.isWeatherText) {
+      // Placeholders show until the weather provider has data.
       final expression = switch (el.type) {
-        ElementType.weatherTemp => "#weather_temperature+'°C'",
-        ElementType.weatherDesc => '@weather_description',
-        ElementType.weatherCity => '@weather_location',
-        ElementType.weatherTemperatureRange => '@weather_temperature_range',
-        ElementType.weatherAqi => "'AQI '+#weather_aqi",
-        _ => "#weather_humidity+'%'",
+        ElementType.weatherTemp =>
+          "ifelse(#hasweather,#weather_temperature+'°C','--°C')",
+        ElementType.weatherDesc =>
+          "ifelse(#hasweather,@weather_description,'Weather')",
+        ElementType.weatherCity =>
+          "ifelse(#hasweather,@weather_location,'Location')",
+        ElementType.weatherTemperatureRange =>
+          "ifelse(#hasweather,@weather_temperature_range,'--/--°C')",
+        ElementType.weatherAqi =>
+          "ifelse(#hasweather,'AQI '+#weather_aqi,'AQI --')",
+        _ => "ifelse(#hasweather,#weather_humidity+'%','--%')",
       };
       return XmlElement(XmlName('Text'), [
         XmlAttribute(XmlName('angle'), ang),
@@ -653,7 +663,6 @@ class ManifestBuilder {
         XmlAttribute(XmlName('size'), sz),
         XmlAttribute(XmlName('color'), c),
         XmlAttribute(XmlName('bold'), bold),
-        XmlAttribute(XmlName('visibility'), '#hasweather'),
         XmlAttribute(XmlName('textExp'), expression),
       ]).toXmlString();
     }

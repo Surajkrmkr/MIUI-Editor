@@ -831,11 +831,16 @@ class _Run {
     }
 
     if (!options.checkContrast || lockBytes == null) return;
+    final els = spec.lockscreen.elements;
     final texts = [
-      for (var i = 0; i < spec.lockscreen.elements.length; i++)
-        if (isLegibilityChecked(spec.lockscreen.elements[i])) i,
+      for (var i = 0; i < els.length; i++)
+        if (isLegibilityChecked(els[i])) i,
     ];
-    if (texts.isEmpty) return;
+    final widgets = [
+      for (var i = 0; i < els.length; i++)
+        if (isWidgetContrastChecked(els[i])) i,
+    ];
+    if (texts.isEmpty && widgets.isEmpty) return;
 
     final sampler = WallpaperSampler.decode(
       lockBytes,
@@ -843,7 +848,7 @@ class _Run {
     );
     if (sampler == null) return;
     for (final i in texts) {
-      final e = spec.lockscreen.elements[i];
+      final e = els[i];
       final bg = sampler.around(e);
       final ratio = textContrast(e.color, bg);
       if (ratio < 3) {
@@ -857,5 +862,27 @@ class _Run {
         );
       }
     }
+    // Widgets are judged on their worst-case cell, not the average, so a
+    // pale fill over a bright patch of a busy wallpaper is still flagged.
+    for (final i in widgets) {
+      final e = els[i];
+      var worst = double.infinity;
+      for (final bg in sampler.widgetCells(e)) {
+        final ratio = textContrast(e.color, bg);
+        if (ratio < worst) worst = ratio;
+      }
+      if (worst < 3) {
+        warn(
+          'contrast.widget',
+          '/lockscreen/elements/$i/color',
+          '"${e.name}" fill has as little as ${worst.toStringAsFixed(1)}:1 '
+              'contrast against the wallpaper behind it; aim for at least 3:1.',
+          hint:
+              'Pick a darker or lighter fill to match the wallpaper area, or '
+              'add a contrasting stroke or backing shape.',
+        );
+      }
+    }
   }
 }
+

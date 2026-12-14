@@ -1,3 +1,5 @@
+import 'suraj_icon_looks.dart';
+
 enum UserProfileType {
   subhangi,
   annapurna,
@@ -19,6 +21,8 @@ class UserProfile {
     required this.authorTag,
     this.isPaidThemeCreator = false,
     this.frameAsset,
+    this.iconLooks = const [],
+    this.iconPadding = 9,
   });
 
   final UserProfileType type;
@@ -29,6 +33,10 @@ class UserProfile {
   final String authorTag;
   final bool isPaidThemeCreator;
   final String? frameAsset;
+  final List<IconLook> iconLooks;
+
+  /// Inner padding of normal icons; smaller means a bigger vector.
+  final double iconPadding;
 }
 
 const Map<UserProfileType, UserProfile> kUserProfiles = {
@@ -59,6 +67,8 @@ const Map<UserProfileType, UserProfile> kUserProfiles = {
     fontApiUrl: 'https://gitlab.com/Surajkrmkr/font-api/-/raw/main/fonts.json',
     displayName: 'Suraj',
     authorTag: 'Sj',
+    iconLooks: kSurajIconLooks,
+    iconPadding: 2,
   ),
   UserProfileType.rajat: UserProfile(
     type: UserProfileType.rajat,

@@ -18,6 +18,15 @@ class ExportIconsUseCase {
     pack: profile.iconFolder,
     layout: layout,
     iconNames: iconNames,
+    variants: [
+      for (final look in profile.iconLooks)
+        style.withLook(
+          shape: look.shape,
+          effect: look.effect,
+          texture: look.texture,
+          padding: profile.iconPadding,
+        ),
+    ],
     onProgress: onProgress,
   );
 }

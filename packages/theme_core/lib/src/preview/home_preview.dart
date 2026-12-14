@@ -43,7 +43,7 @@ abstract final class HomePreview {
   ];
 
   /// PNG of [workspace]'s home screen, [width] px wide.
-  static Uint8List compose(String workspace, {int width = 540}) {
+  static Uint8List compose(String workspace, {int width = 1080}) {
     final wallpaper = _decode(
       p.join(workspace, 'wallpaper', 'default_wallpaper.jpg'),
     );

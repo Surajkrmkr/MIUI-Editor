@@ -32,6 +32,9 @@ class IconRenderer {
     required String pack,
     required ThemeLayout layout,
     required List<String> iconNames,
+
+    /// Looks cycled across the icons; empty uses [style] for all. `icon_mask` keeps [style].
+    List<IconStyle> variants = const [],
     void Function(int done, int total)? onProgress,
   }) async {
     try {
@@ -61,11 +64,14 @@ class IconRenderer {
 
       final allIconNames = [...iconNames, ...extraIconList];
       int done = 0;
-      for (final name in allIconNames) {
+      for (final (i, name) in allIconNames.indexed) {
+        final look = variants.isEmpty || name == 'icon_mask'
+            ? style
+            : variants[i % variants.length];
         final bytes = await _renderIcon(
           name: name,
           pack: pack,
-          state: style,
+          state: look,
           colors: colors,
           beforeImage: beforeImage,
           afterImage: afterImage,

@@ -479,14 +479,14 @@ List<McpTool> themeTools(ThemeToolContext ctx) {
             'type': 'integer',
             'minimum': 64,
             'maximum': 2160,
-            'description': 'Image width in pixels. Default 540.',
+            'description': 'Image width in pixels. Default 1080.',
           },
         },
       },
       readOnly: true,
       handler: (args, progress) async {
         final workspace = _workspaceOf(args, ctx);
-        final width = argInt(args, 'width') ?? 540;
+        final width = argInt(args, 'width') ?? 1080;
         if (width < 64 || width > 2160) {
           throw const ToolException('width must be from 64 to 2160.');
         }

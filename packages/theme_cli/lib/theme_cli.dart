@@ -6,6 +6,7 @@ import 'src/batch_command.dart';
 import 'src/build_command.dart';
 import 'src/depth_command.dart';
 import 'src/exit_codes.dart';
+import 'src/init_command.dart';
 import 'src/mcp_command.dart';
 import 'src/preview_command.dart';
 import 'src/schema_command.dart';
@@ -44,6 +45,7 @@ Future<int> runCli(
         ..addCommand(BatchCommand(o, e, dir, sidecar, ui))
         ..addCommand(BuildCommand(o, e, dir, sidecar, ui))
         ..addCommand(DepthCommand(o, e, dir))
+        ..addCommand(InitCommand(o, e, dir, ui))
         ..addCommand(McpCommand(o, e, dir, sidecar, input ?? stdin))
         ..addCommand(PreviewCommand(o, e, dir, ui))
         ..addCommand(SchemaCommand(o, e, dir))

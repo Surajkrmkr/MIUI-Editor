@@ -44,18 +44,19 @@ bool isBatterySetElement(LockElement e) =>
         e.instanceId.startsWith(batterySetIdPrefix));
 
 class _Build {
-  _Build(this.prefix, this.shift, [this.k = 1]);
+  _Build(this.prefix, this.shift, [this.k = 1, this.fontK = 1.08]);
   final String prefix;
   final double shift;
 
   /// Uniform scale of a design drawn at full size; text shrinks a little less.
   final double k;
+  final double fontK;
   final elements = <LockElement>[];
   var _n = 0;
 
   String get _id => '$prefix${++_n}';
   double _s(double v) => v * k;
-  double _f(double size) => k == 1 ? size : math.max(7.5, size * k * 1.08);
+  double _f(double size) => k == 1 ? size : math.max(7, size * k * fontK);
 
   void rect(
     double dx,
@@ -255,7 +256,7 @@ ClockSetPreset _battery(
   Color background,
   void Function(_Build b) design,
 ) {
-  final b = _Build(batterySetIdPrefix, 140, .7);
+  final b = _Build(batterySetIdPrefix, 140, .5, .85);
   design(b);
   return ClockSetPreset(
     id: 'battery-set-suraj-$slug',
@@ -842,7 +843,7 @@ final surajBatterySets = <ClockSetPreset>[
   }),
   _battery('hairline-ring', 'Hairline ring', const Color(0xFF0A0A0A), (b) {
     b.arc(0, 0, 132, 1.6, color: _white, track: const Color(0x33FFFFFF));
-    b.text(_pct, 0, -4, 38, _white, weight: FontWeight.w200);
+    b.text(_pct, 0, -4, 30, _white, weight: FontWeight.w200);
     b.label('BATTERY', 0, 24, 8, const Color(0x99FFFFFF));
   }),
   _battery('capsule-meter', 'Capsule meter', const Color(0xFF10201C), (b) {
@@ -860,7 +861,7 @@ final surajBatterySets = <ClockSetPreset>[
   _battery('tab-meter', 'Tab meter', const Color(0xFF1B2230), (b) {
     b.rect(0, 0, 170, 62, r: 12, fill: const Color(0xFF2A3447));
     b.rect(-72, 0, 26, 62, r: 12, fill: const Color(0xFF6C7BFF));
-    b.label('BATT', -14, -14, 8, const Color(0xAAFFFFFF));
+    b.label('BATT', -14, -18, 8, const Color(0xAAFFFFFF));
     b.text(_pct, -14, 4, 20, _white, weight: FontWeight.w800);
     b.bar(
       50,

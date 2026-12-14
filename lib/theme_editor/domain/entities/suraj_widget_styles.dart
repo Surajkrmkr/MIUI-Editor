@@ -1945,7 +1945,7 @@ final surajGaugeStyleSet = WidgetStyleSet(
             element: LockElement(
               type: ElementType.gaugeSet,
               height: 240,
-              fontSize: 9,
+              fontSize: 5.5,
               color: value,
               strokeColor: caption,
               colorSecondary: progress,
@@ -1973,3 +1973,19 @@ final surajStudioStyles = WidgetStyleSet(
     ..._shortcutLooks.styles,
   ],
 );
+
+/// Each of Suraj's sets on its own, for export to the CLI's WidgetStyles folder.
+final surajWidgetSets = <WidgetStyleSet>[
+  surajGaugeStyleSet,
+  _analogLooks,
+  _calendarLooks,
+  WidgetStyleSet(
+    id: 'builtin-calendar-studio-suraj',
+    name: 'Calendar Studio',
+    user: 'suraj',
+    styles: _calendarStudio,
+  ),
+  _unlockLooks,
+  _unlockLooks2,
+  _shortcutLooks,
+];

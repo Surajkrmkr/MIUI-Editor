@@ -54,4 +54,35 @@ class IconStyle {
   final IconTexture texture;
   final double textureScale, textureOpacity;
   final ControlCenterTemplate ccTemplate;
+
+  /// This style with a different shape, effect and texture.
+  IconStyle withLook({
+    required IconShape shape,
+    required IconEffect effect,
+    required IconTexture texture,
+    double? padding,
+  }) => IconStyle(
+    margin: margin,
+    padding: padding ?? this.padding,
+    radius: radius,
+    borderWidth: borderWidth,
+    bgColor: bgColor,
+    bgColor2: bgColor2,
+    bgGradStart: bgGradStart,
+    bgGradEnd: bgGradEnd,
+    bgColors: bgColors,
+    randomColors: randomColors,
+    iconColor: iconColor,
+    borderColor: borderColor,
+    accent: accent,
+    shape: shape,
+    effect: effect,
+    effectIntensity: effectIntensity,
+    effectBlur: effectBlur,
+    effectElevation: effectElevation,
+    texture: texture,
+    textureScale: textureScale,
+    textureOpacity: textureOpacity,
+    ccTemplate: ccTemplate,
+  );
 }

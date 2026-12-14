@@ -31,7 +31,41 @@ class WallpaperSampler {
 
   /// Average color of the region centred on [element].
   Rgba around(LockElementSpec element) {
-    const regionW = _screenW * .4, regionH = _screenH * .08;
+    final cells = _grid(element, _screenW * .4, _screenH * .08, 8);
+    var r = 0, g = 0, b = 0;
+    for (final c in cells) {
+      r += c.r;
+      g += c.g;
+      b += c.b;
+    }
+    final n = cells.length;
+    return Rgba.rgb((r / n).round(), (g / n).round(), (b / n).round());
+  }
+
+  /// Wallpaper colors across the whole box of a widget [element]; a widget
+  /// is only legible if its fill holds up against the worst of these.
+  List<Rgba> widgetCells(LockElementSpec element) {
+    final boxW = element.width > 0
+        ? element.width * lockscreenScreenRatio
+        : _screenW * .4;
+    final boxH = element.height > 0
+        ? element.height * lockscreenScreenRatio
+        : _screenH * .08;
+    return _grid(
+      element,
+      boxW.clamp(1.0, _screenW),
+      boxH.clamp(1.0, _screenH),
+      6,
+    );
+  }
+
+  /// Dimmed wallpaper colors on a [steps] x [steps] grid centred on [element].
+  List<Rgba> _grid(
+    LockElementSpec element,
+    double regionW,
+    double regionH,
+    int steps,
+  ) {
     final cx = _screenW / 2 + element.dx * lockscreenScreenRatio;
     final cy = _screenH / 2 + element.dy * lockscreenScreenRatio;
 
@@ -45,8 +79,9 @@ class WallpaperSampler {
         : _image.width / screenAspect;
     final x0 = (_image.width - visW) / 2, y0 = (_image.height - visH) / 2;
 
-    var r = 0.0, g = 0.0, b = 0.0, n = 0;
-    const steps = 8;
+    final dim = 1 - overlayAlpha.clamp(0.0, 1.0);
+    int ch(num v) => (v * 255 * dim).round().clamp(0, 255);
+    final cells = <Rgba>[];
     for (var i = 0; i < steps; i++) {
       for (var j = 0; j < steps; j++) {
         final sx = cx + (i / (steps - 1) - .5) * regionW;
@@ -58,15 +93,12 @@ class WallpaperSampler {
             .clamp(0, _image.height - 1)
             .toInt();
         final p = _image.getPixel(px, py);
-        r += p.rNormalized;
-        g += p.gNormalized;
-        b += p.bNormalized;
-        n++;
+        cells.add(
+          Rgba.rgb(ch(p.rNormalized), ch(p.gNormalized), ch(p.bNormalized)),
+        );
       }
     }
-    final dim = 1 - overlayAlpha.clamp(0.0, 1.0);
-    int ch(double sum) => (sum / n * 255 * dim).round().clamp(0, 255);
-    return Rgba.rgb(ch(r), ch(g), ch(b));
+    return cells;
   }
 }
 
@@ -88,6 +120,23 @@ bool isLegibilityChecked(LockElementSpec e) =>
     e.color.a > 0 &&
     // An outline keeps text readable on any background.
     !(e.strokeWidth > 0 && e.strokeColor.a > 0);
+
+/// Whether a non-text widget's fill should be checked against the wallpaper.
+bool isWidgetContrastChecked(LockElementSpec e) {
+  final t = e.type;
+  final widget =
+      t.isShape ||
+      t.isIcon ||
+      t.isUnlockControl ||
+      const {
+        ElementType.calendarGrid,
+        ElementType.dayStrip,
+        ElementType.countdownTicker,
+        ElementType.gaugeSet,
+        ElementType.shortcutSet,
+      }.contains(t);
+  return e.isVisible && widget && e.color.a > 0;
+}
 
 double textContrast(Rgba text, Rgba background) =>
     compositeOver(text, background).contrastWith(background);

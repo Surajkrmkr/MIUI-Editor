@@ -26,6 +26,7 @@ Rules
 3. Fonts: no font pairing may appear in two accounts in one month. Fix the font lists per account in the next pass using list_fonts.
 4. Reference sheet: save one contact sheet per account per batch and compare the four side by side before showing the designer. If two accounts look interchangeable, rework the one that breaks its lane.
 5. Wallpaper lane and widget lane must agree: a glass stats pill on a claymation wallpaper is a lane break.
+6. Suraj: use only Suraj's own gauge, calendar, analog, unlock and shortcut styles (list_widget_styles with user=suraj). No shared builtin set and no other account's set.
 
 Open items
 - Verify the calendar and unlock lists with get_spec_schema, because only some values were checked.
@@ -37,7 +38,7 @@ The corner app icons are not the same for every profile. Count and which icons a
 | Profile | Corner icons | Which |
 |---|---|---|
 | piyush | 2 | settingIcon left, cameraIcon right |
-| suraj | 2 | galleryIcon left, themeIcon right |
+| suraj | none | No corner icons by default. Only when the designer asks: shortcutSet from Suraj's own styles (builtin-shortcuts-suraj-studio) in one bottom corner |
 | risecraft | 1 | themeIcon, bottom left only |
 | abhishek | shortcut set | shortcutSet from Abhishek's own styles: candyCapsule (light art) or darkDock (dark art), floating, 3 apps in a vertical stack in a bottom corner |
 | annapurna | 1 | galleryIcon, bottom centre-left (dx -100) |

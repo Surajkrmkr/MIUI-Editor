@@ -159,6 +159,7 @@ small or fills the picture, when the edge is ragged, or when the subject does no
 - Good for: cute, cartoon, sticker, paper-craft, retro and toy-like art, with a calm band for the clock.
 - Skip for: realistic photos, glass or frosted art, dark or neon art, busy or textured backgrounds, elegant or minimal scenes, and any theme that already has a strong clock idea (frosted giants, depth, seven-segment).
 - Roughly one theme in four at most per account; never two in a row. The other themes keep their own clock style.
+- Suraj never uses this finish: no outline stroke and no offset shadow on his clocks.
 
 Joy Song's clocks look like objects made of the wallpaper's own material. A font cannot be a velvet or LEGO object, but this recipe gets the sticker and bevel look:
 
@@ -233,11 +234,11 @@ Each account has its own exclusive set of gauges, day strips, tickers, calendars
 Every font belongs to exactly one profile (clock fonts and date or widget text fonts). Use only your profile's fonts; see rules/font-lanes.md and the sheets in rules/font-sheets/ (machine list: rules/font-sheets/assignment.json). Never borrow a font across profiles, not even for the date line.
 
 ## 25. Corner shortcut icons per profile
-The number and kind of corner app icons differ by profile (piyush 2, suraj 2, risecraft 1, abhishek 1, annapurna 1, rajat 0, subhangi 0). Table in rules/widget-lanes.md. This replaces the fixed two-icon rule in section 5.
+The number and kind of corner app icons differ by profile (piyush 2, suraj 0 by default, risecraft 1, abhishek 1, annapurna 1, rajat 0, subhangi 0). Table in rules/widget-lanes.md. This replaces the fixed two-icon rule in section 5.
 
 Update to section 25: no phone (dialerIcon) corner shortcut anymore; use settingIcon or themeIcon. Section 5's phone-and-camera pair is superseded.
 
-Update to sections 5 and 25: Abhishek and Rajat use a shortcutSet (their own saved styles) as the icon set; other profiles keep single corner icons.
+Update to sections 5 and 25: Abhishek and Rajat use a shortcutSet (their own saved styles) as the icon set; other profiles keep single corner icons. Suraj has no corner icons unless the designer asks (section 28).
 
 ## 26. Clock textures and effects per profile
 Each profile has its own reserved effect and textures for clock digits. They are optional: only where the wallpaper calls for it, at most one theme in four, never a texture and an effect together. Table and recipes: rules/font-effects-lanes.md. This overrides sections 3, 15, 17 and 18 where they offer frosted glass, the sticker finish or digit lean to any account. Existing themes are not changed.
@@ -247,13 +248,20 @@ For abhishek this replaces the clock, widget and shortcut rules in sections 2 to
 
 How to set it in a spec:
 - `hourClock`, `minClock` and `dotClock` each get `"clockMaterial": "gold" | "stitch" | "crayon" | "comic" | "felt" | "retro"`. Start at scale 2.4 and dx -58 / 0 / +58; wide fonts (AlfaSlabOne, Shrikhand) need scale 1.95 to 2.0 and dx -60 / 0 / +60. Preview and check the colon does not touch the digits.
+
+## 28. Suraj clock spacing, widgets and shortcuts
+- Clock: hourClock at dx -58 and minClock at dx +58 at scale 2.4 (wide fonts: scale 1.95 to 2.0, dx -60 / +60). Never use a fixed dx of 22 for hour or minute: it overlaps the digits. This overrides the dx values in section 2 for Suraj. Check the preview: the hour and minute must not overlap and the gap must be about one digit width.
+- Clock font: from the font catalog only, chosen by wallpaper style (rules/font-lanes.md rules 3 to 5).
+- Widgets: only Suraj's own sets (rules/widget-lanes.md item 6). Do not add other widget sets.
+- Shortcuts: no corner icons in a theme unless the designer asks for them in that request (section 25).
 - `themeIcon` (left, dx -128.7, dy 257.3) and `cameraIcon` (right, dx 128.7, dy 257.3) get the same `clockMaterial`, width and height 312, `color` for the icon, `colorSecondary` for the icon's shadow, and `materialTone` 1 or 2.
 - `materialColor` replaces a material's main colour; use it so themes sharing a material do not share colours.
 
 The clock is the artwork: its digits are custom images painted in the wallpaper's own material. Approved by the designer.
 
-- A lockscreen holds only: the clock, the date (one line or a small column), at most a thin rule or ring that frames them, a Themes button and a camera button made of the same material, and the swipe line. No torch button: it did not work on the designer's phone. Give each button picture room around the disc so its shadow is never cut. No cards, day strips, calendars, gauges, docks or weather.
-- Pick the material from the wallpaper's art style:
+- Lockscreen design: build a designed composition, not a bare clock. Use 3 to 5 layers: the clock as the hero; one block of Suraj's own widgets (a gauge, a calendar card, a glass stats pill or an unlock skin from his lane) that shares an edge or centre line with the digits (section 22b); the date as a labelled line; and the swipe line. The widget block stays about 40% of the clock's height and never crosses the digits. Rotate the widget family per theme (section 22). Use docks and weather only when the designer asks.
+- No torch button: it did not work on the designer's phone. Give each button picture room around the disc so its shadow is never cut.
+- Buttons: a Themes button and a camera button made of the same material as the clock.
 
 | Style id | Look | Wallpaper art it suits | Clock font |
 |---|---|---|---|

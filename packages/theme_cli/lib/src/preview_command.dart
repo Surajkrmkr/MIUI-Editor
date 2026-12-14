@@ -9,7 +9,7 @@ import 'exit_codes.dart';
 import 'ui/terminal_ui.dart';
 
 /// Writes `<outDir>/<workspace name>.preview.png` and returns its path.
-String writeHomePreview(String workspace, String outDir, {int width = 540}) {
+String writeHomePreview(String workspace, String outDir, {int width = 1080}) {
   final bytes = HomePreview.compose(workspace, width: width);
   final path = p.join(outDir, '${p.basename(workspace)}.preview.png');
   File(path)
@@ -31,7 +31,7 @@ class PreviewCommand extends Command<int> {
       )
       ..addOption(
         'width',
-        defaultsTo: '540',
+        defaultsTo: '1080',
         valueHelp: 'px',
         help: 'Image width; the height follows a 1080x2340 screen.',
       )
