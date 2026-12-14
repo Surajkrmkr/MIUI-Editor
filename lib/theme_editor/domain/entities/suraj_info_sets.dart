@@ -44,13 +44,18 @@ bool isBatterySetElement(LockElement e) =>
         e.instanceId.startsWith(batterySetIdPrefix));
 
 class _Build {
-  _Build(this.prefix, this.shift);
+  _Build(this.prefix, this.shift, [this.k = 1]);
   final String prefix;
   final double shift;
+
+  /// Uniform scale of a design drawn at full size; text shrinks a little less.
+  final double k;
   final elements = <LockElement>[];
   var _n = 0;
 
   String get _id => '$prefix${++_n}';
+  double _s(double v) => v * k;
+  double _f(double size) => k == 1 ? size : math.max(7.5, size * k * 1.08);
 
   void rect(
     double dx,
@@ -66,14 +71,14 @@ class _Build {
     LockElement(
       type: ElementType.rectangleShape,
       instanceId: _id,
-      dx: dx,
-      dy: dy + shift,
-      width: w * _ratio,
-      height: h * _ratio,
-      radius: r * _ratio,
+      dx: _s(dx),
+      dy: _s(dy) + shift,
+      width: _s(w) * _ratio,
+      height: _s(h) * _ratio,
+      radius: _s(r) * _ratio,
       color: line,
       colorSecondary: fill,
-      shapeStrokeWidth: lineW * _ratio,
+      shapeStrokeWidth: _s(lineW) * _ratio,
       angle: angle,
     ),
   );
@@ -89,13 +94,13 @@ class _Build {
     LockElement(
       type: ElementType.circleShape,
       instanceId: _id,
-      dx: dx,
-      dy: dy + shift,
-      width: d * _ratio,
-      height: d * _ratio,
+      dx: _s(dx),
+      dy: _s(dy) + shift,
+      width: _s(d) * _ratio,
+      height: _s(d) * _ratio,
       color: line,
       colorSecondary: fill,
-      shapeStrokeWidth: lineW * _ratio,
+      shapeStrokeWidth: _s(lineW) * _ratio,
     ),
   );
 
@@ -114,11 +119,11 @@ class _Build {
     LockElement(
       type: ElementType.arcShape,
       instanceId: _id,
-      dx: dx,
-      dy: dy + shift,
-      width: d * _ratio,
-      height: d * _ratio,
-      shapeStrokeWidth: w * _ratio,
+      dx: _s(dx),
+      dy: _s(dy) + shift,
+      width: _s(d) * _ratio,
+      height: _s(d) * _ratio,
+      shapeStrokeWidth: _s(w) * _ratio,
       startAngle: start,
       sweepAngle: sweep,
       progressSource: source,
@@ -140,11 +145,11 @@ class _Build {
     LockElement(
       type: ElementType.rectangleShape,
       instanceId: _id,
-      dx: dx,
-      dy: dy + shift,
-      width: w * _ratio,
-      height: h * _ratio,
-      radius: h / 2 * _ratio,
+      dx: _s(dx),
+      dy: _s(dy) + shift,
+      width: _s(w) * _ratio,
+      height: _s(h) * _ratio,
+      radius: _s(h) / 2 * _ratio,
       shapeStrokeWidth: 0,
       progressSource: source,
       color: color,
@@ -164,9 +169,9 @@ class _Build {
     LockElement(
       type: type,
       instanceId: instanceId,
-      dx: dx,
-      dy: dy + shift,
-      fontSize: size,
+      dx: _s(dx),
+      dy: _s(dy) + shift,
+      fontSize: _f(size),
       fontWeight: weight,
       color: color,
     ),
@@ -184,9 +189,9 @@ class _Build {
       type: ElementType.normalText1,
       instanceId: _id,
       text: value,
-      dx: dx,
-      dy: dy + shift,
-      fontSize: size,
+      dx: _s(dx),
+      dy: _s(dy) + shift,
+      fontSize: _f(size),
       fontWeight: weight,
       color: color,
     ),
@@ -206,11 +211,11 @@ class _Build {
       LockElement(
         type: ElementType.lineShape,
         instanceId: _id,
-        dx: (x1 + x2) / 2,
-        dy: (y1 + y2) / 2 + shift,
-        width: math.sqrt(dx * dx + dy * dy) * _ratio,
-        height: stroke * _ratio,
-        shapeStrokeWidth: stroke * _ratio,
+        dx: _s((x1 + x2) / 2),
+        dy: _s((y1 + y2) / 2) + shift,
+        width: _s(math.sqrt(dx * dx + dy * dy)) * _ratio,
+        height: _s(stroke) * _ratio,
+        shapeStrokeWidth: _s(stroke) * _ratio,
         color: color,
         angle: -math.atan2(dy, dx) * 180 / math.pi,
       ),
@@ -220,9 +225,9 @@ class _Build {
   void icon(double dx, double dy, double scale) => elements.add(
     LockElement(
       type: ElementType.weatherIconClock,
-      dx: dx,
-      dy: dy + shift,
-      scale: scale,
+      dx: _s(dx),
+      dy: _s(dy) + shift,
+      scale: _s(scale),
     ),
   );
 }
@@ -233,7 +238,7 @@ ClockSetPreset _weather(
   Color background,
   void Function(_Build b) design,
 ) {
-  final b = _Build(weatherSetIdPrefix, 40);
+  final b = _Build(weatherSetIdPrefix, 40, .7);
   design(b);
   return ClockSetPreset(
     id: 'weather-set-suraj-$slug',
@@ -250,7 +255,7 @@ ClockSetPreset _battery(
   Color background,
   void Function(_Build b) design,
 ) {
-  final b = _Build(batterySetIdPrefix, 140);
+  final b = _Build(batterySetIdPrefix, 140, .7);
   design(b);
   return ClockSetPreset(
     id: 'battery-set-suraj-$slug',
@@ -465,6 +470,141 @@ final surajWeatherSets = <ClockSetPreset>[
     b.text(_humid, -34, 34, 15, _white);
     b.text(_aqi, 34, 34, 10, const Color(0xFFB9F27C));
   }),
+  _weather('horizon-line', 'Horizon line', const Color(0xFF0F1B2D), (b) {
+    const amber = Color(0xFFFFC857);
+    b.text(_temp, -46, -20, 46, _white, weight: FontWeight.w800);
+    b.text(_desc, -46, 18, 10, const Color(0xCCFFFFFF));
+    b.disc(70, -22, 22, fill: amber);
+    b.disc(70, -22, 36, line: const Color(0x66FFC857), lineW: 1.2);
+    b.line(-100, 36, 100, 36, 1, const Color(0x55FFFFFF));
+    b.text(_city, -58, 50, 9, _white, weight: FontWeight.w700);
+    b.text(_range, 58, 50, 9, const Color(0xBBFFFFFF));
+  }),
+  _weather('twin-pills', 'Twin pills', const Color(0xFF1D2B3A), (b) {
+    const ink = Color(0xFF2B2118);
+    b.rect(0, -26, 176, 40, r: 20, fill: const Color(0x2EFFFFFF));
+    b.icon(-62, -26, .75);
+    b.text(_temp, -6, -26, 22, _white, weight: FontWeight.w700);
+    b.text(_desc, 52, -26, 9, const Color(0xCCFFFFFF));
+    b.rect(0, 24, 176, 40, r: 20, fill: const Color(0xFFFFC857));
+    b.text(_humid, -44, 24, 14, ink, weight: FontWeight.w800);
+    b.text(_aqi, 44, 24, 11, ink, weight: FontWeight.w700);
+  }),
+  _weather('sky-arch', 'Sky arch', const Color(0xFF0E1A33), (b) {
+    b.arc(
+      0,
+      18,
+      150,
+      6,
+      color: const Color(0xFFFFC857),
+      track: const Color(0x26FFFFFF),
+      start: 180,
+      sweep: 180,
+      source: ArcProgressSource.none,
+    );
+    b.icon(0, -2, 1.1);
+    b.text(_temp, 0, 42, 30, _white, weight: FontWeight.w800);
+    b.text(_desc, 0, 68, 10, const Color(0xCCFFFFFF));
+  }),
+  _weather('postcard', 'Postcard', const Color(0xFF2A3B3A), (b) {
+    const ink = Color(0xFF2B2118);
+    b.rect(0, 0, 196, 104, r: 6, fill: const Color(0xFFF6EFDF));
+    b.rect(0, 0, 188, 96, r: 4, line: const Color(0x552B2118), lineW: 1);
+    b.rect(
+      62,
+      -16,
+      50,
+      58,
+      r: 3,
+      fill: const Color(0xFF2B2118),
+      line: const Color(0xFFD2553A),
+      lineW: 1.4,
+    );
+    b.icon(62, -16, .85);
+    b.text(_temp, -34, -18, 38, ink, weight: FontWeight.w800);
+    b.text(
+      _city,
+      -34,
+      20,
+      11,
+      const Color(0xFFD2553A),
+      weight: FontWeight.w700,
+    );
+    b.line(-92, 34, 20, 34, .8, const Color(0x332B2118));
+    b.text(_range, 62, 30, 8, ink);
+  }),
+  _weather('side-tab', 'Side tab', const Color(0xFF16181F), (b) {
+    b.rect(0, 0, 190, 76, r: 14, fill: const Color(0xFF242833));
+    b.rect(-78, 0, 34, 76, r: 14, fill: const Color(0xFF7C83FF));
+    b.icon(-78, 0, .7);
+    b.text(_temp, -10, -12, 34, _white, weight: FontWeight.w800);
+    b.text(_desc, -10, 18, 9, const Color(0xCCFFFFFF));
+    b.text(_humid, 58, -12, 13, const Color(0xFF8EC5FF));
+    b.text(_aqi, 58, 10, 10, const Color(0xFFB9F27C));
+  }),
+  _weather('dial-ring', 'Dial ring', const Color(0xFF101820), (b) {
+    const cyan = Color(0xFF4DF3FF);
+    b.arc(
+      0,
+      0,
+      128,
+      2,
+      color: const Color(0x55FFFFFF),
+      source: ArcProgressSource.none,
+    );
+    b.arc(
+      0,
+      0,
+      128,
+      6,
+      color: cyan,
+      track: const Color(0x00000000),
+      start: -90,
+      sweep: 220,
+      source: ArcProgressSource.none,
+    );
+    b.text(_temp, 0, -8, 34, _white, weight: FontWeight.w300);
+    b.text(_desc, 0, 18, 9, const Color(0xCCFFFFFF));
+    b.text(_city, 0, 34, 8, cyan, weight: FontWeight.w700);
+  }),
+  _weather('sticky-note', 'Sticky note', const Color(0xFF2B2B33), (b) {
+    const ink = Color(0xFF3B3320);
+    b.rect(4, 4, 150, 112, r: 4, fill: const Color(0x55000000));
+    b.rect(0, 0, 150, 112, r: 4, fill: const Color(0xFFFFE066));
+    b.disc(0, -48, 10, fill: const Color(0xFFD2553A));
+    b.text(_temp, 0, -14, 42, ink, weight: FontWeight.w800);
+    b.text(_desc, 0, 20, 11, ink, weight: FontWeight.w600);
+    b.line(-50, 34, 50, 34, .8, const Color(0x443B3320));
+    b.text(_city, 0, 46, 9, ink, weight: FontWeight.w700);
+  }),
+  _weather('slim-column', 'Slim column', const Color(0xFF0A0A0A), (b) {
+    b.icon(0, -54, 1.1);
+    b.text(_temp, 0, -6, 48, _white, weight: FontWeight.w300);
+    b.rect(0, 28, 26, 2, fill: const Color(0xFFFF9F43));
+    b.text(_desc, 0, 44, 10, const Color(0xCCFFFFFF));
+    b.text(_city, 0, 60, 8.5, const Color(0x99FFFFFF));
+  }),
+  _weather('capsule-stats', 'Capsule stats', const Color(0xFF1B1030), (b) {
+    b.rect(0, -30, 180, 44, r: 22, fill: const Color(0xFF2E1F52));
+    b.icon(-64, -30, .8);
+    b.text(_temp, -8, -30, 24, _white, weight: FontWeight.w700);
+    b.text(_desc, 54, -30, 9, const Color(0xCCD9C8FF));
+    b.rect(-46, 22, 84, 30, r: 15, fill: const Color(0x33B9A1FF));
+    b.text(_humid, -46, 22, 12, const Color(0xFFD9C8FF));
+    b.rect(46, 22, 84, 30, r: 15, fill: const Color(0x33B9F27C));
+    b.text(_aqi, 46, 22, 10, const Color(0xFFB9F27C));
+  }),
+  _weather('radar-ping', 'Radar ping', const Color(0xFF04140F), (b) {
+    const green = Color(0xFF39FF88);
+    b.disc(0, 0, 132, line: const Color(0x4439FF88), lineW: 1);
+    b.disc(0, 0, 90, line: const Color(0x3339FF88), lineW: 1);
+    b.disc(0, 0, 48, fill: const Color(0x2239FF88), line: green, lineW: 1);
+    b.line(-66, 0, 66, 0, .8, const Color(0x3339FF88));
+    b.line(0, -66, 0, 66, .8, const Color(0x3339FF88));
+    b.text(_temp, 0, 0, 17, green, weight: FontWeight.w700);
+    b.text(_city, 0, -78, 8.5, green, weight: FontWeight.w700);
+    b.text(_desc, 0, 78, 9, const Color(0xCC39FF88));
+  }),
 ];
 
 final surajBatterySets = <ClockSetPreset>[
@@ -646,6 +786,111 @@ final surajBatterySets = <ClockSetPreset>[
     b.arc(-70, 0, 46, 6, color: _white, track: const Color(0x40FFFFFF));
     b.text(_pct, 22, -9, 22, _white, weight: FontWeight.w800);
     b.bar(22, 14, 104, 6, color: const Color(0xFF7CFFB2));
+  }),
+  _battery('ruler-bar', 'Ruler bar', const Color(0xFF0F1A22), (b) {
+    const mint = Color(0xFF7CFFB2);
+    b.text(_pct, 0, -26, 28, _white, weight: FontWeight.w800);
+    b.bar(0, 8, 180, 14, color: mint, track: const Color(0x2EFFFFFF));
+    for (var i = 0; i <= 10; i++) {
+      b.line(-90.0 + i * 18, 24, -90.0 + i * 18, i.isEven ? 34 : 30, 1, mint);
+    }
+  }),
+  _battery('phone-outline', 'Phone outline', const Color(0xFF1B1B26), (b) {
+    b.rect(0, 0, 66, 120, r: 14, line: _white, lineW: 2.5);
+    b.rect(0, -48, 20, 3, r: 1.5, fill: const Color(0x99FFFFFF));
+    b.text(_pct, 0, -6, 18, _white, weight: FontWeight.w800);
+    b.bar(
+      0,
+      30,
+      44,
+      6,
+      color: const Color(0xFFFFC857),
+      track: const Color(0x33FFFFFF),
+    );
+  }),
+  _battery('dual-half', 'Dual half', const Color(0xFF14102B), (b) {
+    b.arc(
+      0,
+      0,
+      124,
+      8,
+      color: const Color(0xFFFF7AC8),
+      track: const Color(0x26FFFFFF),
+      start: 180,
+      sweep: 180,
+    );
+    b.arc(
+      0,
+      0,
+      124,
+      8,
+      color: const Color(0xFF7DD3FC),
+      track: const Color(0x26FFFFFF),
+      start: 0,
+      sweep: 180,
+      source: ArcProgressSource.steps,
+    );
+    b.text(_pct, 0, 0, 24, _white, weight: FontWeight.w800);
+  }),
+  _battery('bolt-badge', 'Bolt badge', const Color(0xFF1A1426), (b) {
+    const yellow = Color(0xFFFFD60A);
+    b.arc(0, -14, 108, 6, color: yellow, track: const Color(0x26FFFFFF));
+    b.line(5, -40, -10, -12, 4, yellow);
+    b.line(-10, -12, 8, -12, 4, yellow);
+    b.line(8, -12, -6, 16, 4, yellow);
+    b.text(_pct, 0, 68, 22, _white, weight: FontWeight.w800);
+  }),
+  _battery('hairline-ring', 'Hairline ring', const Color(0xFF0A0A0A), (b) {
+    b.arc(0, 0, 132, 1.6, color: _white, track: const Color(0x33FFFFFF));
+    b.text(_pct, 0, -4, 38, _white, weight: FontWeight.w200);
+    b.label('BATTERY', 0, 24, 8, const Color(0x99FFFFFF));
+  }),
+  _battery('capsule-meter', 'Capsule meter', const Color(0xFF10201C), (b) {
+    const mint = Color(0xFF5CE6B0);
+    b.rect(-14, 0, 156, 46, r: 23, line: const Color(0x66FFFFFF), lineW: 1.5);
+    b.bar(-14, 0, 144, 34, color: mint, track: const Color(0x1AFFFFFF));
+    b.disc(82, 0, 44, fill: _white);
+    b.text(_pct, 82, 0, 12, const Color(0xFF10201C), weight: FontWeight.w800);
+  }),
+  _battery('solar-disc', 'Solar disc', const Color(0xFF241408), (b) {
+    b.arc(0, 0, 126, 5, color: const Color(0xFFFF9F43));
+    b.disc(0, 0, 92, fill: const Color(0xFFFFE9C8));
+    b.text(_pct, 0, 0, 22, const Color(0xFF3B2210), weight: FontWeight.w900);
+  }),
+  _battery('tab-meter', 'Tab meter', const Color(0xFF1B2230), (b) {
+    b.rect(0, 0, 170, 62, r: 12, fill: const Color(0xFF2A3447));
+    b.rect(-72, 0, 26, 62, r: 12, fill: const Color(0xFF6C7BFF));
+    b.label('BATT', -14, -14, 8, const Color(0xAAFFFFFF));
+    b.text(_pct, -14, 4, 20, _white, weight: FontWeight.w800);
+    b.bar(
+      50,
+      0,
+      56,
+      6,
+      color: const Color(0xFF6C7BFF),
+      track: const Color(0x33FFFFFF),
+    );
+  }),
+  _battery('gap-dial', 'Gap dial', const Color(0xFF1C0F1E), (b) {
+    const pink = Color(0xFFFF4DDA);
+    b.arc(
+      0,
+      0,
+      116,
+      9,
+      color: pink,
+      track: const Color(0x2EFFFFFF),
+      start: 150,
+      sweep: 240,
+    );
+    b.text(_pct, 0, -6, 26, _white, weight: FontWeight.w800);
+    b.label('CHARGE', 0, 16, 8, pink);
+  }),
+  _battery('charge-heart', 'Charge heart', const Color(0xFF2B1220), (b) {
+    const rose = Color(0xFFFF6B8F);
+    b.arc(0, 0, 118, 6, color: rose, track: const Color(0x33FFFFFF));
+    _heart(b, 0, -6, 34, rose);
+    b.text(_pct, 0, 26, 14, _white, weight: FontWeight.w800);
   }),
 ];
 

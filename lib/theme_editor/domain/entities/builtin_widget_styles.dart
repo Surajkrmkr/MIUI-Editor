@@ -4,6 +4,7 @@ import 'piyush_widget_styles.dart';
 import 'profile_info_sets.dart';
 import 'risecraft_widget_styles.dart';
 import 'suraj_info_sets.dart';
+import 'suraj_clock_sets.dart';
 import 'suraj_widget_styles.dart';
 
 export 'suraj_info_sets.dart'
@@ -3640,6 +3641,7 @@ final builtinStyleSets = [
   builtinDayStripStyles,
   builtinTickerStyles,
   builtinGaugeStyles,
+  surajGaugeStyleSet,
   surajStudioStyles,
   piyushCalendarStyleSet,
   piyushUnlockStyleSet,
