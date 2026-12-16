@@ -363,7 +363,10 @@ class _Run {
     final design = DesignProfile(els);
     // Giant-digit lockscreens are deliberately empty: no card, one text size.
     final giant = design.elements.any(
-      (e) => e.type.isClock && e.type != ElementType.weatherIconClock && e.scale >= 2.5,
+      (e) =>
+          e.type.isClock &&
+          e.type != ElementType.weatherIconClock &&
+          e.scale >= 2.5,
     );
     if (design.count < DesignProfile.minElements) {
       warn(
@@ -507,8 +510,14 @@ class _Run {
         if (i == j) continue;
         final b = els[j];
         final tb = b.type;
-        final isDigit = tb == ElementType.hourClock || tb == ElementType.minClock;
-        if (!isDigit && !((tb.isInfo || tb.isContainer) && !tb.isText && !tb.isMusic && j > i)) continue;
+        final isDigit =
+            tb == ElementType.hourClock || tb == ElementType.minClock;
+        if (!isDigit &&
+            !((tb.isInfo || tb.isContainer) &&
+                !tb.isText &&
+                !tb.isMusic &&
+                j > i))
+          continue;
         final other = _box(b);
         if (other == null) continue;
         final share = common(box, other) / math.min(area(box), area(other));
@@ -885,4 +894,3 @@ class _Run {
     }
   }
 }
-

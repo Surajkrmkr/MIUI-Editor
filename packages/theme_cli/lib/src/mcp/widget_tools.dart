@@ -597,13 +597,19 @@ List<McpTool> widgetTools(ThemeToolContext ctx) => [
       if (found.isEmpty) {
         throw ToolException('No style "$id". See list_widget_styles.');
       }
-      if (found.length > 1) {
+      final first = found.first.$2;
+      final sameLook = found.every(
+        (f) =>
+            f.$2.type == first.type &&
+            jsonEncode(f.$2.appearance) == jsonEncode(first.appearance),
+      );
+      if (found.length > 1 && !sameLook) {
         throw ToolException(
           'The style "$id" is in several sets '
           '(${found.map((f) => f.$1.id).join(', ')}); give set.',
         );
       }
-      final (set, style) = found.single;
+      final (set, style) = found.first;
       if (set.user != user) {
         throw ToolException(
           'The style "$id" belongs to ${set.user ?? 'nobody'}, not $user. '

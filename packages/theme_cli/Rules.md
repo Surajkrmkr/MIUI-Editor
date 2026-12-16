@@ -18,18 +18,18 @@ Before building, state the brief (section 1). After previewing, run the self-che
 7. **Validate** with validate_spec; fix every warning that is real. These warnings are known false alarms for this style and may stay: "hour and minute far apart" (giant digits are wide), text contrast on translucent digits when the preview reads well, text contrast on text that sits on a drawn shape. **[checked]**
 8. **Uniqueness** with check_uniqueness: it must say distinct, and no two themes of the batch may share clock layout, date placement, gauge style and unlock skin. **[checked]**
 9. **Build once** with build_batch or build_theme (week, folder, previews on); look at the lockscreen and home pictures.
-10. **Save** the spec as THEMES/specs/Week<N>/<theme name>.json (and its depth assets in THEMES/specs/Week<N>/_assets/<theme>). Never write themes into the repository.
+10. **Save** the spec as THEMES/specs/Week<N>/<theme name>.json (and its depth assets in THEMES/specs/Week<N>/\_assets/<theme>). Never write themes into the repository.
 
 # 2. Archetypes (pick one; the first two are the default)
 
-| # | Archetype | Recipe | Use |
-|---|---|---|---|
-| A | **Giant one-line digits** | hourClock at dx -64 and minClock at dx +64, scale 4.0, colon optional (decide per wallpaper), font a tall condensed light face (Oswald-Light, Tungsten, PP-CompactDark), dy -150 to -108. Frosted: isWallpaperGlass true, glassEdgeLight true, color white at alpha F5 (or cream from the wallpaper). Date line at the top (section 3) | At least 40 percent of a batch. Wallpaper needs a calm band across the top third |
-| B | **Giant stacked digits on one side** | hourClock and minClock stacked, scale 3.3, dx -52 (or +52), dy -212 and -112, same fonts. Date as a vertical stack beside the digits with a thin vertical line | Up to 25 percent. Use when the subject is on the other side or low |
-| I | **Depth** (A or B with the subject in front of the digits) | A or B plus depthLayer after the clocks (section 3a) | Whenever the wallpaper has a clean subject; target 30 percent of a batch |
-| C | **Top-third thin clock** (one line, light weight, medium size, date underneath) | hourClock, dotClock, minClock scale 2.4 to 3, centred | For busy art where giant digits would hide the subject; up to 15 percent |
-| D | **Corner stack with doodle art** (small two-line digits in a corner, tiny date, for cute illustrations only) | hourClock, minClock stacked scale 1.6 to 2.0 in a corner | Cute or cartoon wallpapers only; up to 10 percent |
-| H | **Neon or tech** (glowing digits, seconds, thin progress bar) | hourClock, minClock, secClock, progressBar | Dark wallpapers only; up to 5 percent |
+| #   | Archetype                                                                                                    | Recipe                                                                                                                                                                                                                                                                                                                                 | Use                                                                              |
+| --- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| A   | **Giant one-line digits**                                                                                    | hourClock at dx -64 and minClock at dx +64, scale 4.0, colon optional (decide per wallpaper), font a tall condensed light face (Oswald-Light, Tungsten, PP-CompactDark), dy -150 to -108. Frosted: isWallpaperGlass true, glassEdgeLight true, color white at alpha F5 (or cream from the wallpaper). Date line at the top (section 3) | At least 40 percent of a batch. Wallpaper needs a calm band across the top third |
+| B   | **Giant stacked digits on one side**                                                                         | hourClock and minClock stacked, scale 3.3, dx -52 (or +52), dy -212 and -112, same fonts. Date as a vertical stack beside the digits with a thin vertical line                                                                                                                                                                         | Up to 25 percent. Use when the subject is on the other side or low               |
+| I   | **Depth** (A or B with the subject in front of the digits)                                                   | A or B plus depthLayer after the clocks (section 3a)                                                                                                                                                                                                                                                                                   | Whenever the wallpaper has a clean subject; target 30 percent of a batch         |
+| C   | **Top-third thin clock** (one line, light weight, medium size, date underneath)                              | hourClock, dotClock, minClock scale 2.4 to 3, centred                                                                                                                                                                                                                                                                                  | For busy art where giant digits would hide the subject; up to 15 percent         |
+| D   | **Corner stack with doodle art** (small two-line digits in a corner, tiny date, for cute illustrations only) | hourClock, minClock stacked scale 1.6 to 2.0 in a corner                                                                                                                                                                                                                                                                               | Cute or cartoon wallpapers only; up to 10 percent                                |
+| H   | **Neon or tech** (glowing digits, seconds, thin progress bar)                                                | hourClock, minClock, secClock, progressBar                                                                                                                                                                                                                                                                                             | Dark wallpapers only; up to 5 percent                                            |
 
 **Do not use:** analog dials (3 of 85 reference lockscreens, all dated), digits inside a frame, containerBG card rows under the clock, bento layouts, drawn-artwork frames. The editor can build them; the standard does not use them. **Allowed, one per theme and locked to the clock:** a single date plate, info-row panel or glass panel behind the clock and its info row (sections 4, 17, 21).
 
@@ -48,7 +48,7 @@ Before building, state the brief (section 1). After previewing, run the self-che
 - **Use it when** the wallpaper has one subject with a clean outline that overlaps the digit band: animal, person, building, tower, planet, tree. Skip it for crowded scenes, fur or hair that cuts badly, flat patterns, and subjects that fill the whole width. **[guide]**
 - **How it is built (the CLI does not make the cutout):**
   1. Make the cutout with the `make_depth` tool (section 16); it uses the editor's own isnet model, whose file is in the root folder.
-  2. Use a copy of the root folder's Sample2/lockscreen/advance as THEMES/specs/Week<N>/_assets/<theme>, put the PNG in its `depth` folder, and set `lockscreen.assetsDir` to that folder.
+  2. Use a copy of the root folder's Sample2/lockscreen/advance as THEMES/specs/Week<N>/\_assets/<theme>, put the PNG in its `depth` folder, and set `lockscreen.assetsDir` to that folder.
   3. Add `{"type":"depthLayer","width":<wallpaper width>,"height":<wallpaper height>,"path":"","isLocked":true}` **after** the clock and date elements and **before** the gauge, shortcuts and unlock.
 - **Placement:** place the digits so the subject covers 20 to 40 percent of them; at least 60 percent of every digit must stay visible. Look at the preview digit by digit. **[guide]**
 - **Keep clear:** no gauge, date or shortcut on top of the subject.
@@ -62,6 +62,7 @@ Before building, state the brief (section 1). After previewing, run the self-che
   Seen on the reference group's published lockscreens: **Evanc** puts two small thin white rings (humidity, battery) at the bottom, level with the camera and flashlight, with AQI as a text beside them. **Brisk** (Color intrigue) puts a mini calendar and a small ring in one row directly under the giant digits, ending on the digit edges; (INS Girl Heart) puts the battery in a bottom pill that also holds the two shortcuts; (Simple dial clock) builds the ring into the dial itself. **Oujian** uses a thin battery bar under the date inside the clock column, or a bar with "Remaining capacity" text at the bottom centre. **Wuli** and **Zoo Design** use bento cards, with the ring in a card next to the clock card; Wuli also shows time left as plain text at the bottom centre between the shortcuts. So the five real patterns are: under the clock on its edges, in a dock pill with the shortcuts, a bottom row level with the shortcuts, a card beside the clock card, and built into the clock. Pick the one that fits the wallpaper's free space and the clock lockup. References saved in the AI preset folder (filenames start with the designer): Brisk Color intrigue, Brisk INS Girl Heart, Brisk Simple dial clock, Evanc Christmas Vale, Oujian Texture Recall, Oujian Golden Season, Zoo Design Oil painting, Zoo Design Float shadow.
 
   **Sixth pattern, shown by the designer (seven references saved in the AI preset folder, "Info row ..."): the iOS-style info row.** One compact row directly under the clock: on the left a battery label ("Battery 100%" or the phone name) with a thin progress bar under it, starting on the digits' left edge; on the right one or two small round items (a ring gauge, a weather chip, an app button) ending on the digits' right edge. The row is about a third of the digit height, in the digits' colour, and the whole clock plus row can sit in one glass panel. Where the date shares the row it goes in the left half; a date plate can itself be the row, with a battery ring at its right end. The row goes directly above or directly below the digits, never to their left or right (none of the seven references does that). Use more than one gauge when the wallpaper and the widget design call for it (for example a battery bar plus temperature and humidity rings in a row above stacked digits, when the subject blocks the space below). Colour white or one wallpaper accent, track at alpha 55 to 66.
+
 - Vary the gauge style across a batch: openArc, fullRing, tickDial, segmentRing, halfDial. One gaugeSet element per theme; put 2 or 3 sources in it (or add the bar and label of the info row) rather than several sets.
 - Other widgets only when the archetype needs them: a glass notification card or the music card at low translucent alpha (Evanc style), a calendar or day strip only for archetype D. No bento cards and no card rows. Weather is a second gauge source or a small chip in the info row.
 - **[gap] Not available:** live to-do or notes cards, voice or search bar, steps counter, artwork-drawn frames. Do not fake them.
@@ -156,6 +157,7 @@ small or fills the picture, when the edge is ragged, or when the subject does no
 ## 17. Joy Song finish (outline, offset shadow, coloured colon, date plate)
 
 **Use this finish only where the wallpaper suits it, never as a default.** Decide per wallpaper by looking at the preview, with and without it, and keep it only if it looks clearly better.
+
 - Good for: cute, cartoon, sticker, paper-craft, retro and toy-like art, with a calm band for the clock.
 - Skip for: realistic photos, glass or frosted art, dark or neon art, busy or textured backgrounds, elegant or minimal scenes, and any theme that already has a strong clock idea (frosted giants, depth, seven-segment).
 - Roughly one theme in four at most per account; never two in a row. The other themes keep their own clock style.
@@ -173,14 +175,14 @@ Joy Song's clocks look like objects made of the wallpaper's own material. A font
 
 Pick the clock font from the wallpaper's subject, then pair it with a quiet date font (section 7). Families are exactly as list_fonts shows them.
 
-| Subject | Clock fonts that render well |
-|---|---|
-| Cute, toy, puffy, pastel | Happy-Dance (bubble dots), Modak, Rono, Planet-Joy, Rawkner, Qilkabold, SuperFunky-lgmWw, Bulbis (heavy italic blob), LilitaOne, MochiyPopOne, Moontok |
-| Retro, sports, varsity, sticker | Atlanta (outlined varsity), Komigo (outline sticker), Gord, TitanOne, RubikOne, Anton-Regular, Memesique-Regular |
-| Sci-fi, tech, space, cars | Ethnocentric and Azonix (wide squared), Orbitron (slashed zero), PowerDisplay (angular), Fablab (stencil), Gilroy-BlackItalic or HeavyItalic for speed |
-| Elegant, editorial, calm | Groillim and Aloevera (light serif), Raina (condensed light serif), Violin and Matcha-EaLge (slanted), Monainn, Cartesian, Swansea, SF_Rounded (clean light), New_Heavy (heavy serif) |
-| Giant condensed digits | Tungsten, PP-CompactDark, Oswald-Light, Barber, Biscora, Crusher, Degolan, Harmera, Region |
-| Line or stripe art | Zebra (outline lines), Swinger |
+| Subject                         | Clock fonts that render well                                                                                                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cute, toy, puffy, pastel        | Happy-Dance (bubble dots), Modak, Rono, Planet-Joy, Rawkner, Qilkabold, SuperFunky-lgmWw, Bulbis (heavy italic blob), LilitaOne, MochiyPopOne, Moontok                                |
+| Retro, sports, varsity, sticker | Atlanta (outlined varsity), Komigo (outline sticker), Gord, TitanOne, RubikOne, Anton-Regular, Memesique-Regular                                                                      |
+| Sci-fi, tech, space, cars       | Ethnocentric and Azonix (wide squared), Orbitron (slashed zero), PowerDisplay (angular), Fablab (stencil), Gilroy-BlackItalic or HeavyItalic for speed                                |
+| Elegant, editorial, calm        | Groillim and Aloevera (light serif), Raina (condensed light serif), Violin and Matcha-EaLge (slanted), Monainn, Cartesian, Swansea, SF_Rounded (clean light), New_Heavy (heavy serif) |
+| Giant condensed digits          | Tungsten, PP-CompactDark, Oswald-Light, Barber, Biscora, Crusher, Degolan, Harmera, Region                                                                                            |
+| Line or stripe art              | Zebra (outline lines), Swinger                                                                                                                                                        |
 
 - **Do not use:** BronexBoldExpanded and Busby (they render boxes, no digits), RetroNew (no colon), ChubbyPiglets (odd zero).
 - **Gap:** there is no seven-segment font; for rain or LED themes use Orbitron or ask for a seven-segment font.
@@ -221,6 +223,7 @@ Pick the clock font from the wallpaper's subject, then pair it with a quiet date
 - Digit heights vary by font; place the widget row after previewing the digits, not by formula.
 
 ### 22b. Alignment checklist
+
 - Share edges: date, gauge row and widgets line up with the left or right edge of the digits, or sit centred under them. No item floats at its own x.
 - Text is centred on its dx, so its left edge moves with its width. Pick dx from the centre you want, not the left edge.
 - Shape widths and heights run about 1.95 preview px per unit; text offsets run 2 px per unit. Size a card from its content: icon plus temperature pair must stay within the card's half width.
@@ -228,12 +231,15 @@ Pick the clock font from the wallpaper's subject, then pair it with a quiet date
 - Do not show a batch until each theme has a different widget family (section 22) and has passed the alignment pass.
 
 ## 23. Widget lanes per designer account
+
 Each account has its own exclusive set of gauges, day strips, tickers, calendars, unlock skins, icon shapes, effects and textures, so no two accounts look like one person with one kit. The full table is in rules/widget-lanes.md. Never use an item from another account's lane; rotate inside the lane (section 22).
 
 ## 24. Font lanes per profile
+
 Every font belongs to exactly one profile (clock fonts and date or widget text fonts). Use only your profile's fonts; see rules/font-lanes.md and the sheets in rules/font-sheets/ (machine list: rules/font-sheets/assignment.json). Never borrow a font across profiles, not even for the date line.
 
 ## 25. Corner shortcut icons per profile
+
 The number and kind of corner app icons differ by profile (piyush 2, suraj 0 by default, risecraft 1, abhishek 1, annapurna 1, rajat 0, subhangi 0). Table in rules/widget-lanes.md. This replaces the fixed two-icon rule in section 5.
 
 Update to section 25: no phone (dialerIcon) corner shortcut anymore; use settingIcon or themeIcon. Section 5's phone-and-camera pair is superseded.
@@ -241,15 +247,19 @@ Update to section 25: no phone (dialerIcon) corner shortcut anymore; use setting
 Update to sections 5 and 25: Abhishek and Rajat use a shortcutSet (their own saved styles) as the icon set; other profiles keep single corner icons. Suraj has no corner icons unless the designer asks (section 28).
 
 ## 26. Clock textures and effects per profile
+
 Each profile has its own reserved effect and textures for clock digits. They are optional: only where the wallpaper calls for it, at most one theme in four, never a texture and an effect together. Table and recipes: rules/font-effects-lanes.md. This overrides sections 3, 15, 17 and 18 where they offer frosted glass, the sticker finish or digit lean to any account. Existing themes are not changed.
 
 ## 27. Material clocks (abhishek)
+
 For abhishek this replaces the clock, widget and shortcut rules in sections 2 to 6, 22 and 25.
 
 How to set it in a spec:
+
 - `hourClock`, `minClock` and `dotClock` each get `"clockMaterial": "gold" | "stitch" | "crayon" | "comic" | "felt" | "retro"`. Start at scale 2.4 and dx -58 / 0 / +58; wide fonts (AlfaSlabOne, Shrikhand) need scale 1.95 to 2.0 and dx -60 / 0 / +60. Preview and check the colon does not touch the digits.
 
 ## 28. Suraj clock spacing, widgets and shortcuts
+
 - Clock: hourClock at dx -58 and minClock at dx +58 at scale 2.4 (wide fonts: scale 1.95 to 2.0, dx -60 / +60). Never use a fixed dx of 22 for hour or minute: it overlaps the digits. This overrides the dx values in section 2 for Suraj. Check the preview: the hour and minute must not overlap and the gap must be about one digit width.
 - Clock font: from the font catalog only, chosen by wallpaper style (rules/font-lanes.md rules 3 to 5).
 - Widgets: only Suraj's own sets (rules/widget-lanes.md item 6). Do not add other widget sets.
@@ -263,14 +273,14 @@ The clock is the artwork: its digits are custom images painted in the wallpaper'
 - No torch button: it did not work on the designer's phone. Give each button picture room around the disc so its shadow is never cut.
 - Buttons: a Themes button and a camera button made of the same material as the clock.
 
-| Style id | Look | Wallpaper art it suits | Clock font |
-|---|---|---|---|
-| gold | polished gold with glints | gold line art on dark | DMSerifDisplay-Regular |
-| stitch | embroidery threads, gold border, running stitches, knot colon | embroidery, otomi, folk textile | AlfaSlabOne-Regular |
-| crayon | scribble fill, green outline, white sticker edge | crayon, children's drawing | Chewy-Regular |
-| comic | 3D sides, black outline, halftone dots | comic, pop art | Shrikhand-Regular |
-| felt | plush with fibres, soft shadow | pastel, soft cute animals | Chewy-Regular |
-| retro | four stacked colour layers | mid century poster | Shrikhand-Regular |
+| Style id | Look                                                          | Wallpaper art it suits          | Clock font             |
+| -------- | ------------------------------------------------------------- | ------------------------------- | ---------------------- |
+| gold     | polished gold with glints                                     | gold line art on dark           | DMSerifDisplay-Regular |
+| stitch   | embroidery threads, gold border, running stitches, knot colon | embroidery, otomi, folk textile | AlfaSlabOne-Regular    |
+| crayon   | scribble fill, green outline, white sticker edge              | crayon, children's drawing      | Chewy-Regular          |
+| comic    | 3D sides, black outline, halftone dots                        | comic, pop art                  | Shrikhand-Regular      |
+| felt     | plush with fibres, soft shadow                                | pastel, soft cute animals       | Chewy-Regular          |
+| retro    | four stacked colour layers                                    | mid century poster              | Shrikhand-Regular      |
 
 - Take the digit colours from the wallpaper; do not reuse one theme's colours on another without checking contrast. Light digits on a light wallpaper need a darker shade or shadow.
 - The clock sits in the calm top area. The date must not cross artwork.
@@ -279,7 +289,9 @@ The clock is the artwork: its digits are custom images painted in the wallpaper'
 - Only abhishek uses material clocks. Other profiles keep their own lanes (section 26).
 
 ### 27a. Custom mixes (any new art style)
+
 Set `"clockMaterial": "custom"` and `"materialRecipe": "texture/edge/depth/detail/face,second,line,depthColour"` (colours as RRGGBB, taken from the wallpaper).
+
 - texture: flat, gradient, cel, watercolor, ink, gouache, riso, carved, stripes, tiles, crackle, dots
 - edge: none, outline, double, sticker, rough
 - depth: flat, shadow, offset, extrude, long, glow
@@ -288,22 +300,27 @@ Set `"clockMaterial": "custom"` and `"materialRecipe": "texture/edge/depth/detai
 Starting points: art nouveau gradient/double/shadow; batik crackle/outline/shadow/beads; cel anime cel/sticker/shadow/gloss; woodcut carved/rough/offset; flat vector flat/none/long; gouache gouache/sticker/shadow; gzhel and watercolor watercolor/none/flat; ink wash ink/rough/flat; isometric gradient/outline/extrude/gloss; linocut carved/outline/offset; madhubani stripes/double/flat/beads; risograph riso/none/offset; warli flat/outline/flat/beads. Local examples, if present (git-ignored, abhishek only): rules/material-samples/.
 
 ### 27b. Layouts (vary them; never the same layout on neighbouring themes)
+
 Choose from the wallpaper's empty space. Within the 5 themes that share a material, use 5 different layouts, and use any one layout at most 8 times per 100 themes.
+
 1. One line, date under. 2. Big day name, small time. 3. Giant centre stack, date above. 4. Tall tower on one side, date column on the other. 5. Diagonal steps (hour high left, minute low right). 6. Poster: day name, time, rule, date. 7. Low clock in the bottom third. 8. Hour and minute split by a vertical rule. 9. Slim column in a corner. 10. Huge hour, small minute. 11. Stack inside a drawn ring. 12. Arch: day name over time inside the art's frame.
-Preview every theme: no text may cross the subject, and the date must stay readable.
+   Preview every theme: no text may cross the subject, and the date must stay readable.
 
 ### 27c. Keep it clean (designer feedback)
+
 - Default to a solid or soft two-tone fill with at most one effect (an outline, an offset or a shadow). Busy textures (crackle, carved, stripes, watercolor blotches) and beads made digits look noisy; use them only when the preview still reads cleanly.
 - Take colours straight from the artwork and keep strong contrast with the area behind the clock.
 - Draw the weekday as a `weekClock` in the theme's font instead of phone-font text.
 - No text or rule may touch the subject, a border or each other.
 
 ### 27d. Spacing
+
 - Space by the visible letter shapes, not element centres: fonts sit differently inside their boxes. Helper with measured spacing: rules/spacing.py (needs Pillow and THEME_FONTS_DIR).
 - One-line clock: equal air on both sides of the colon, about 7-11% of digit height, and still clear at the widest time (such as 00 or 44).
 - Stacks: 10-18 units between rows; the gap between hour and minute matches across the stack. A side date column is centred on the hour.
 
 ### 27e. Look different even when the art is similar (designer feedback)
+
 - Every theme gets its own look: clock font, treatment (solid, outline, sticker, offset, long shadow, extrude, glow, inline, stitches, bevel, gradient, gold, felt...), colours and layout.
 - Inside one art style no font, treatment, main colour or layout repeats. Never assign fonts, treatments or layouts by quota or script: design each lockscreen by hand from its own wallpaper (its material, colours and empty space), and show the batch in groups of 10 for approval. A batch of 100 designed this way was approved by the designer.
 - Use all of the profile's fonts, not only a few favourites. Do not use fonts whose zero reads as another letter (Degolan, Harmera, Phanter, Daimon) or whose licence is demo-only (Volgian Demo) for clocks. emilio has no colon: stacked layouts only. Very narrow fonts (Crusher, Zingende, Memesique) get their weekday in Onest-ExtraBold.
