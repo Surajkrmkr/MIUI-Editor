@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:theme_core/theme_core.dart';
 
+import '../composition_lint.dart';
 import 'mcp_server.dart';
 import 'tool_context.dart';
 
@@ -97,11 +98,17 @@ Map<String, dynamic> _elementArg(Object? v) {
 
 /// Warnings for a spec that does not name its user, or that wears a style
 /// another user owns instead of one of its own.
-List<SpecIssue> styleOwnerIssues(ThemeSpec spec, ThemeToolContext ctx) {
+List<SpecIssue> styleOwnerIssues(
+  ThemeSpec spec,
+  ThemeToolContext ctx, {
+  String? baseDir,
+}) {
   const warning = IssueSeverity.warning;
+  final composition = compositionIssues(spec, baseDir: baseDir);
   final user = themeUserOf(spec.meta.profile);
   if (user == null) {
     return [
+      ...composition,
       SpecIssue(
         code: 'meta.profile_missing',
         path: '/meta/profile',
@@ -114,6 +121,7 @@ List<SpecIssue> styleOwnerIssues(ThemeSpec spec, ThemeToolContext ctx) {
     ];
   }
   final sets = [for (final e in _styleSets(ctx).sets) e.$1];
+  final laneIssues = ctx.profilePack(user)?.check(spec) ?? const <SpecIssue>[];
   bool wears(Map<String, dynamic> element, WidgetStyle style) {
     if (style.appearance.length < 4) return false;
     final look = LockElementSpec.fromJson({
@@ -125,7 +133,7 @@ List<SpecIssue> styleOwnerIssues(ThemeSpec spec, ThemeToolContext ctx) {
     );
   }
 
-  final issues = <SpecIssue>[];
+  final issues = <SpecIssue>[...laneIssues, ...composition];
   final elements = spec.lockscreen.elements;
   for (var i = 0; i < elements.length; i++) {
     final e = elements[i];
@@ -283,6 +291,10 @@ List<McpTool> widgetTools(ThemeToolContext ctx) => [
                   'battery_sets': WidgetLibrary.builtin.batterySets
                       .where((c) => c.user == u)
                       .length,
+                  if (ctx.profilePack(u) case final pack?) ...{
+                    'rules': pack.provisional ? 'provisional' : 'complete',
+                    'look': pack.summary,
+                  },
                 },
           ],
         }),

@@ -17,6 +17,7 @@ import '../../../core/constants/path_constants.dart';
 import '../../../domain/entities/element_widget.dart';
 import '../../../domain/entities/lock_element_spec_bridge.dart';
 import '../../providers/element_provider.dart';
+import '../../providers/font_provider.dart';
 import '../../providers/spec_loader.dart';
 import '../../providers/wallpaper_provider.dart';
 import '../../providers/workspace_provider.dart';
@@ -48,6 +49,7 @@ class _BulkEditPanelState extends ConsumerState<BulkEditPanel> {
     final colors = context.appColors;
     final ws = ref.watch(wallpaperProvider);
     final paths = ws.paths;
+    ref.watch(allApiFontListsProvider);
 
     return ColoredBox(
       color: colors.bg,

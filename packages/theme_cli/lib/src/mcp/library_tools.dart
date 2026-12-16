@@ -7,9 +7,11 @@ import 'package:path/path.dart' as p;
 import 'package:theme_core/theme_core.dart';
 
 import '../depth.dart';
+import '../wallpaper_analysis.dart';
 import 'mcp_server.dart';
 import 'tool_args.dart';
 import 'tool_context.dart';
+import 'widget_tools.dart' show requireUser, userProp;
 
 const _imageExtensions = {'.jpg', '.jpeg', '.png', '.webp'};
 
@@ -95,7 +97,9 @@ List<McpTool> libraryTools(ThemeToolContext ctx) => [
       final dirs = argFontsDirs(const {}, ctx);
       return ToolResult(
         jsonEncode({
-          'saved': dirs.first == p.normalize(p.absolute(ctx.cwd.path, folder.trim())),
+          'saved':
+              dirs.first ==
+              p.normalize(p.absolute(ctx.cwd.path, folder.trim())),
           'dirs': dirs,
           'families': listFontFamilies(dirs).length,
         }),
@@ -198,7 +202,7 @@ List<McpTool> libraryTools(ThemeToolContext ctx) => [
       if (width < 64 || width > 1080) {
         throw const ToolException('max_width must be from 64 to 1080.');
       }
-      final file = _wallpaperFile(args, ctx);
+      final file = wallpaperFile(args, ctx);
       final image = img.decodeImage(file.readAsBytesSync());
       if (image == null) throw ToolException('${file.path} is not an image.');
 
@@ -250,7 +254,10 @@ List<McpTool> libraryTools(ThemeToolContext ctx) => [
     inputSchema: const {
       'type': 'object',
       'properties': {
-        'folder': {'type': 'string', 'description': 'Wallpaper folder, e.g. 2.'},
+        'folder': {
+          'type': 'string',
+          'description': 'Wallpaper folder, e.g. 2.',
+        },
         'name': {
           'type': 'string',
           'description': 'Wallpaper name from list_wallpapers.',
@@ -266,7 +273,7 @@ List<McpTool> libraryTools(ThemeToolContext ctx) => [
       'required': ['assets_dir'],
     },
     handler: (args, progress) async {
-      final file = _wallpaperFile(args, ctx);
+      final file = wallpaperFile(args, ctx);
       final assets = argPath(args, 'assets_dir', ctx, required: true)!;
       final out = p.join(assets, 'depth', 'depthLayer.png');
       final preview = p.join(
@@ -285,12 +292,13 @@ List<McpTool> libraryTools(ThemeToolContext ctx) => [
             ? 'Subject fills the picture: skip depth.'
             : 'Judge the edge in the picture before using it.';
         return ToolResult(
-          jsonEncode({...info, 'verdict': verdict}),
+          jsonEncode({
+            ...info,
+            'verdict': verdict,
+            'subject_box': ?subjectBoxOfPath(out)?.toJson(),
+          }),
           images: [
-            ToolImage(
-              File(preview).readAsBytesSync(),
-              mimeType: 'image/png',
-            ),
+            ToolImage(File(preview).readAsBytesSync(), mimeType: 'image/png'),
           ],
         );
       } on DepthException catch (e) {
@@ -461,12 +469,21 @@ List<McpTool> libraryTools(ThemeToolContext ctx) => [
   McpTool(
     name: 'get_rules',
     description:
-        'The designer\'s rules for themes, from Rules.md. '
-        'Read them before designing and follow them; validate_spec does not '
-        'check most of them.',
+        'The designer\'s rules for themes. Call it with the user before '
+        'designing and follow it; validate_spec checks only the lane data. '
+        'With user it returns the core rules, then that user\'s guide and '
+        'lessons. kind picks one part: core, guide, lessons, craft '
+        '(shared technique) or lanes (the checked data as JSON).',
     inputSchema: const {
       'type': 'object',
       'properties': {
+        'user': userProp,
+        'kind': {
+          'type': 'string',
+          'enum': ['core', 'guide', 'lessons', 'craft', 'lanes'],
+          'description':
+              'Only this part. Default: core plus guide and lessons.',
+        },
         'section': {
           'type': 'string',
           'description': 'Only the rules under this heading, e.g. Icons.',
@@ -475,11 +492,57 @@ List<McpTool> libraryTools(ThemeToolContext ctx) => [
     },
     readOnly: true,
     handler: (args, progress) async {
-      final file = File(ctx.rulesFile ?? requireRoot(ctx).rulesFile);
-      if (!file.existsSync()) {
-        return ToolResult('There are no rules; ${file.path} does not exist.');
+      final core = File(ctx.rulesFile ?? requireRoot(ctx).rulesFile);
+      if (!core.existsSync()) {
+        return ToolResult('There are no rules; ${core.path} does not exist.');
       }
-      final text = file.readAsStringSync();
+      final dir = p.dirname(core.path);
+      String read(String relative) {
+        final f = File(p.join(dir, relative));
+        return f.existsSync() ? f.readAsStringSync() : '';
+      }
+
+      final kind = args['kind'] as String?;
+      final user = args['user'] == null ? null : requireUser(args);
+      if (kind != null &&
+          !const {'core', 'craft'}.contains(kind) &&
+          user == null) {
+        throw ToolException('kind "$kind" needs a user.');
+      }
+      final parts = <String>[];
+      switch (kind) {
+        case 'core':
+          parts.add(read('Rules.md'));
+        case 'craft':
+          parts.add(read(p.join('rules', 'craft.md')));
+        case 'guide':
+          parts.add(read(p.join('profiles', user!, 'guide.md')));
+        case 'lessons':
+          parts.add(read(p.join('profiles', user!, 'lessons.md')));
+        case 'lanes':
+          final pack = ctx.profilePack(user!);
+          if (pack == null) throw ToolException('$user has no profile.json.');
+          return ToolResult(jsonEncode(pack.toJson()));
+        default:
+          parts.add(read('Rules.md'));
+          if (user != null) {
+            final pack = ctx.profilePack(user);
+            parts.add(read(p.join('profiles', user, 'guide.md')));
+            parts.add(read(p.join('profiles', user, 'lessons.md')));
+            if (pack != null && pack.provisional) {
+              parts.add(
+                '$user\'s rules are provisional: ask the designer to confirm '
+                'fonts, widget lanes and shortcuts before building a batch.',
+              );
+            }
+          }
+      }
+      final text = parts.where((s) => s.trim().isNotEmpty).join('\n\n---\n\n');
+      if (text.isEmpty) {
+        return ToolResult(
+          'Nothing found for ${user ?? 'core'} / ${kind ?? 'all'}.',
+        );
+      }
       final section = (args['section'] as String? ?? '').trim().toLowerCase();
       if (section.isEmpty) return ToolResult(text);
       final picked = _rulesSection(text, section);
@@ -524,7 +587,7 @@ List<File> _wallpapers(Directory dir) =>
         .toList()
       ..sort((a, b) => _natural(p.basename(a.path), p.basename(b.path)));
 
-File _wallpaperFile(Map<String, dynamic> args, ThemeToolContext ctx) {
+File wallpaperFile(Map<String, dynamic> args, ThemeToolContext ctx) {
   final path = argPath(args, 'path', ctx);
   if (path != null) {
     final f = File(path);

@@ -76,7 +76,7 @@ TextStyle appFontTextStyle({
       );
     }
   }
-  RemoteFonts.ensureApiFont(font);
+  LocalFonts.ensureNamed(font);
   return TextStyle(
     fontFamily: font,
     fontSize: fontSize,

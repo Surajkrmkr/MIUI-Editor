@@ -4,10 +4,31 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as path;
-import 'package:theme_core/theme_core.dart' show FontRef;
+import 'package:theme_core/theme_core.dart'
+    show FontRef, findFontFile, savedFontsDirs;
+
+import 'remote_fonts.dart';
 
 abstract final class LocalFonts {
   static final _loads = <String, Future<void>>{};
+  static final _named = <String, Future<void>>{};
+
+  /// Loads a plain family name the way the theme CLI resolves it: a file of
+  /// that name in the saved fonts folders, else the font API's font.
+  static void ensureNamed(String family) {
+    _named.putIfAbsent(family, () async {
+      final file = findFontFile(family, savedFontsDirs());
+      if (file == null) return RemoteFonts.ensureApiFont(family);
+      try {
+        final loader = FontLoader(family);
+        loader.addFont(File(file).readAsBytes().then(ByteData.sublistView));
+        await loader.load();
+      } catch (error) {
+        debugPrint('Could not load font $family from $file: $error');
+        RemoteFonts.ensureApiFont(family);
+      }
+    });
+  }
 
   static String storageKey(String filePath) =>
       'lf:${Uri.file(path.normalize(path.absolute(filePath)))}';

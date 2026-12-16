@@ -8,6 +8,7 @@ import '../batch_runner.dart';
 import 'mcp_server.dart';
 import 'library_tools.dart';
 import 'design_tools.dart';
+import 'layout_tools.dart';
 import 'widget_tools.dart';
 import 'tool_args.dart';
 import 'tool_context.dart';
@@ -58,8 +59,12 @@ const _instructions =
     'catalog it returns) to replace them.';
 
 const _rulesNote =
-    ' The designer keeps rules for themes: call get_rules before designing '
-    'and follow them; validate_spec does not check most of them.';
+    ' The designer keeps rules for themes: once you know the user, call '
+    'get_rules with it before designing and follow them. validate_spec '
+    'checks the user\'s lanes (fonts, widget styles, unlock skin, shortcuts, '
+    'icon looks, clock effects) but not the rest. Start the clock and date '
+    'from list_layouts and apply_layout, ranked for the wallpaper that '
+    'analyze_wallpaper reads.';
 
 McpServer themeMcpServer(ThemeToolContext ctx, {void Function(String)? log}) =>
     McpServer(
@@ -211,6 +216,7 @@ List<McpTool> themeTools(ThemeToolContext ctx) {
         );
         final prepare = _preparer(args, ctx);
         final ValidationReport report;
+        var specDir = options.baseDir;
         if (input.inline != null) {
           final json =
               jsonDecode(jsonEncode(input.inline)) as Map<String, dynamic>;
@@ -226,6 +232,7 @@ List<McpTool> themeTools(ThemeToolContext ctx) {
             );
           }
           final baseDir = input.baseDir ?? p.dirname(input.path!);
+          specDir = baseDir;
           final fileOptions = ValidationOptions(
             baseDir: baseDir,
             assetsRoot: options.assetsRoot,
@@ -250,7 +257,7 @@ List<McpTool> themeTools(ThemeToolContext ctx) {
         final spec = report.spec;
         final merged = ValidationReport([
           ...report.issues,
-          if (spec != null) ...styleOwnerIssues(spec, ctx),
+          if (spec != null) ...styleOwnerIssues(spec, ctx, baseDir: specDir),
         ], spec: spec);
         return ToolResult(jsonEncode(merged.toJson()), isError: !merged.ok);
       },
@@ -590,6 +597,7 @@ List<McpTool> themeTools(ThemeToolContext ctx) {
     ...libraryTools(ctx),
     ...widgetTools(ctx),
     ...designTools(ctx),
+    ...layoutTools(ctx),
   ];
 }
 

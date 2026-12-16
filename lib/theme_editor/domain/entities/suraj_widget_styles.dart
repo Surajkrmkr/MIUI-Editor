@@ -1836,7 +1836,7 @@ final _calendarStudio = [
 ];
 
 /// One look per gauge style; the slots and width stay as set.
-final surajGaugeStyleSet = WidgetStyleSet(
+final _gaugeLooks = WidgetStyleSet(
   id: 'builtin-gauge-suraj-studio',
   name: 'Gauge Studio',
   user: 'suraj',
@@ -1971,21 +1971,6 @@ final surajStudioStyles = WidgetStyleSet(
     ..._unlockLooks.styles,
     ..._unlockLooks2.styles,
     ..._shortcutLooks.styles,
+    ..._gaugeLooks.styles,
   ],
 );
-
-/// Each of Suraj's sets on its own, for export to the CLI's WidgetStyles folder.
-final surajWidgetSets = <WidgetStyleSet>[
-  surajGaugeStyleSet,
-  _analogLooks,
-  _calendarLooks,
-  WidgetStyleSet(
-    id: 'builtin-calendar-studio-suraj',
-    name: 'Calendar Studio',
-    user: 'suraj',
-    styles: _calendarStudio,
-  ),
-  _unlockLooks,
-  _unlockLooks2,
-  _shortcutLooks,
-];

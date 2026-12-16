@@ -1,0 +1,43 @@
+{
+  "id": "corner-stack",
+  "name": "Small stacked digits in the top left corner",
+  "archetype": "D",
+  "band": "top",
+  "side": "left",
+  "suits": "Cute or illustrated art with a small calm corner; the art is the hero",
+  "users": ["*"],
+  "params": {
+    "scale": { "default": 1.8, "min": 1.4, "max": 2.4, "note": "Clock size" },
+    "y": {
+      "default": -215,
+      "min": -215,
+      "max": -150,
+      "note": "Centre of the hour row"
+    },
+    "gap": {
+      "default": 6,
+      "min": 2,
+      "max": 16,
+      "note": "Space between the two rows"
+    }
+  },
+  "derived": { "h": "=17*scale", "pitch": "=h+gap", "dxc": "=-126+0.5*h" },
+  "elements": [
+    { "type": "hourClock", "dx": "=dxc", "dy": "=y", "scale": "=scale" },
+    { "type": "minClock", "dx": "=dxc", "dy": "=y+pitch", "scale": "=scale" },
+    {
+      "type": "dateTimeText1",
+      "dx": "=dxc",
+      "dy": "=y+pitch+h/2+12",
+      "fontSize": 9,
+      "text": "EEE d MMM"
+    }
+  ],
+  "anchors": {
+    "left": "=dxc-0.5*h",
+    "right": "=dxc+0.5*h",
+    "centre": "=dxc",
+    "row_below": "=y+pitch+h/2+28",
+    "row_above": "=y-h/2-12"
+  }
+}

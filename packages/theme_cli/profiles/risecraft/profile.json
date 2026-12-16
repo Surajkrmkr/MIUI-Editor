@@ -1,0 +1,16 @@
+{
+  "user": "risecraft",
+  "status": "complete",
+  "summary": "Handmade: soft, tactile, warm, paper and clay",
+  "lanes": {
+    "iconShapes": ["cookie4", "cookie7", "flower", "heart"],
+    "iconEffects": ["clay", "gold"],
+    "iconTextures": ["wood", "leather", "terrazzo"]
+  },
+  "shortcuts": { "allowed": ["themeIcon"], "max": 1 },
+  "clock": {
+    "glass": false,
+    "textures": ["paper", "linen", "wood", "terrazzo"],
+    "materials": []
+  }
+}

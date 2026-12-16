@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:theme_core/theme_core.dart'
+    show styleLaneOwner, styleLookOf, userMayUseStyle;
 import 'element_widget.dart';
 import 'piyush_widget_styles.dart';
 import 'profile_info_sets.dart';
@@ -3599,9 +3601,10 @@ final builtinGaugeStyles = WidgetStyleSet(
 /// The users the shared built-in styles are dealt to; Suraj has his own sets.
 const styleSetUsers = ['rajat', 'abhishek', 'subhangi', 'annapurna'];
 
-/// Deals each style type out in turn, so everyone gets a mix of looks for
-/// every widget. Every third style, which used to be Suraj's, alternates
-/// between Rajat and Abhishek.
+/// Deals each style type out. A look one of the shared users owns
+/// (`styleLanes`) goes to that user; everything else is dealt in turn, so
+/// everyone gets a mix of looks for every widget. The editor lets any user
+/// pick any set; the CLI offers a user only the looks it owns.
 List<WidgetStyleSet> _splitAmongUsers(WidgetStyleSet set) {
   final byType = <ElementType, List<WidgetStyle>>{};
   for (final style in set.styles) {
@@ -3609,13 +3612,22 @@ List<WidgetStyleSet> _splitAmongUsers(WidgetStyleSet set) {
   }
   final owned = <String, List<WidgetStyle>>{};
   for (final styles in byType.values) {
-    for (var i = 0; i < styles.length; i++) {
-      final user = switch (i % 3) {
-        0 => (i ~/ 3).isEven ? 'rajat' : 'abhishek',
-        1 => 'subhangi',
-        _ => 'annapurna',
-      };
-      owned.putIfAbsent(user, () => []).add(styles[i]);
+    var turn = 0;
+    for (final style in styles) {
+      final look = styleLookOf(style.type, style.appearance);
+      final owner = look == null ? null : styleLaneOwner(look.lane, look.look);
+      final String user;
+      if (owner != null && styleSetUsers.contains(owner)) {
+        user = owner;
+      } else {
+        user = switch (turn % 3) {
+          0 => (turn ~/ 3).isEven ? 'rajat' : 'abhishek',
+          1 => 'subhangi',
+          _ => 'annapurna',
+        };
+        turn++;
+      }
+      owned.putIfAbsent(user, () => []).add(style);
     }
   }
   return [
@@ -3630,6 +3642,30 @@ List<WidgetStyleSet> _splitAmongUsers(WidgetStyleSet set) {
   ];
 }
 
+/// The styles of [catalog] whose look each of [users] owns, as one set per
+/// user; Abhishek and Rajat have no sets of their own for these widgets.
+List<WidgetStyleSet> _ownedByLane(WidgetStyleSet catalog, List<String> users) =>
+    [
+      for (final user in users)
+        if ([
+              for (final s in catalog.styles)
+                if (userMayUseStyle(user, s.type, s.appearance))
+                  WidgetStyle(
+                    id: '${s.id}-$user',
+                    name: s.name,
+                    type: s.type,
+                    appearance: s.appearance,
+                  ),
+            ]
+            case final styles when styles.isNotEmpty)
+          WidgetStyleSet(
+            id: '${catalog.id}-$user',
+            name: catalog.name,
+            user: user,
+            styles: styles,
+          ),
+    ];
+
 final builtinStyleSets = [
   for (final set in [
     builtinUnlockStyles,
@@ -3641,7 +3677,12 @@ final builtinStyleSets = [
   builtinDayStripStyles,
   builtinTickerStyles,
   builtinGaugeStyles,
-  surajGaugeStyleSet,
+  for (final catalog in [
+    builtinDayStripStyles,
+    builtinTickerStyles,
+    builtinGaugeStyles,
+  ])
+    ..._ownedByLane(catalog, ['abhishek', 'rajat']),
   surajStudioStyles,
   piyushCalendarStyleSet,
   piyushUnlockStyleSet,

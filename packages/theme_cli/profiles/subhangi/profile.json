@@ -1,0 +1,12 @@
+{
+  "user": "subhangi",
+  "status": "provisional",
+  "summary": "Elegant: serif and script, floral, open sky (fonts and lanes still to be confirmed)",
+  "lanes": {},
+  "shortcuts": { "allowed": [], "max": 0 },
+  "clock": {
+    "glass": false,
+    "textures": ["waves"],
+    "materials": []
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "user": "abhishek",
+  "status": "complete",
+  "summary": "Illustration and folk: flat poster, bold, printed, graphic; material clocks",
+  "lanes": {
+    "iconShapes": ["sunny", "burst", "blob"],
+    "iconEffects": ["bevel"],
+    "iconTextures": ["halftone", "dots", "stripes"]
+  },
+  "shortcuts": { "allowed": [], "max": 0, "setPreferred": true },
+  "clock": {
+    "glass": false,
+    "textures": ["halftone", "stripes", "grid"],
+    "materials": [
+      "gold",
+      "stitch",
+      "crayon",
+      "comic",
+      "felt",
+      "retro",
+      "custom"
+    ]
+  }
+}

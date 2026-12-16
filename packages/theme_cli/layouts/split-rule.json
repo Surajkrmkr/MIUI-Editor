@@ -1,0 +1,50 @@
+{
+  "id": "split-rule",
+  "name": "Hour and minute split by a vertical rule",
+  "archetype": "A",
+  "band": "top",
+  "side": "centre",
+  "suits": "Graphic, printed or architectural art; a calm band across the top third",
+  "users": ["*"],
+  "params": {
+    "scale": { "default": 3.0, "min": 2.0, "max": 4.2, "note": "Clock size" },
+    "y": {
+      "default": -150,
+      "min": -215,
+      "max": -80,
+      "note": "Centre of the digits"
+    },
+    "spread": {
+      "default": "=24*scale",
+      "min": 34,
+      "max": 110,
+      "note": "Hour at -spread, minute at +spread; leave room for the rule"
+    }
+  },
+  "derived": { "h": "=17*scale" },
+  "elements": [
+    { "type": "hourClock", "dx": "=-spread", "dy": "=y", "scale": "=scale" },
+    {
+      "type": "rectangleShape",
+      "dy": "=y",
+      "width": 6,
+      "height": "=h*3.9*1.1",
+      "radius": 3,
+      "colorSecondary": "#CCFFFFFF"
+    },
+    { "type": "minClock", "dx": "=spread", "dy": "=y", "scale": "=scale" },
+    {
+      "type": "dateTimeText1",
+      "dy": "=y+h/2+16",
+      "fontSize": 11,
+      "text": "EEE · d MMM"
+    }
+  ],
+  "anchors": {
+    "left": "=-spread-0.5*h",
+    "right": "=spread+0.5*h",
+    "centre": 0,
+    "row_below": "=y+h/2+36",
+    "row_above": "=y-h/2-16"
+  }
+}

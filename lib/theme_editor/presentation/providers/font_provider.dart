@@ -149,6 +149,24 @@ final fontListProvider = FutureProvider<List<FontEntry>>((ref) async {
   return ref.watch(fontListFamilyProvider(type).future);
 });
 
+/// Fetches every profile's font list, registering their fonts by name: a
+/// saved design may use an API font from a list other than the selected one.
+final allApiFontListsProvider = FutureProvider<void>((ref) async {
+  final urls = <String>{};
+  await Future.wait([
+    for (final MapEntry(:key, :value) in kUserProfiles.entries)
+      if (urls.add(value.fontApiUrl))
+        ref
+            .watch(fontListFamilyProvider(key).future)
+            .then<void>(
+              (_) {},
+              onError: (Object e) {
+                debugPrint('Font list for ${key.name} failed: $e');
+              },
+            ),
+  ]);
+});
+
 // --- Google Fonts / unified source ---
 
 class FontSourceNotifier extends Notifier<FontSource> {

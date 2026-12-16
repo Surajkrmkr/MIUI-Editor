@@ -1,0 +1,42 @@
+{
+  "id": "centre-stack",
+  "name": "Giant centre stack, date above",
+  "archetype": "B",
+  "band": "middle",
+  "side": "centre",
+  "suits": "Symmetric art with a calm middle; the subject must not need the centre",
+  "users": ["*"],
+  "params": {
+    "scale": { "default": 3.6, "min": 2.4, "max": 4.4, "note": "Clock size" },
+    "y": {
+      "default": -150,
+      "min": -170,
+      "max": -60,
+      "note": "Centre of the hour row"
+    },
+    "gap": {
+      "default": 14,
+      "min": 4,
+      "max": 30,
+      "note": "Space between the two rows"
+    }
+  },
+  "derived": { "h": "=17*scale", "pitch": "=h+gap" },
+  "elements": [
+    {
+      "type": "dateTimeText1",
+      "dy": "=y-h/2-16",
+      "fontSize": 11,
+      "text": "EEE · d MMM"
+    },
+    { "type": "hourClock", "dy": "=y", "scale": "=scale" },
+    { "type": "minClock", "dy": "=y+pitch", "scale": "=scale" }
+  ],
+  "anchors": {
+    "left": "=-0.5*h",
+    "right": "=0.5*h",
+    "centre": 0,
+    "row_below": "=y+pitch+h/2+22",
+    "row_above": "=y-h/2-34"
+  }
+}

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../lockscreen/element_enums.dart';
+import 'style_lanes.dart';
 import 'theme_users.dart';
 import 'widget_library.g.dart';
 
@@ -189,6 +190,28 @@ class ClockSetTemplate {
 }
 
 /// The widget templates, style sets and clock sets that ship with the editor.
+/// [set] without the styles whose look another profile owns, so the CLI and
+/// the AI offer a profile only its own looks (the editor lets anyone pick any
+/// set); null when nothing is left. Sets nobody owns are kept whole.
+WidgetStyleSet? _onlyOwnLooks(WidgetStyleSet set) {
+  final user = set.user;
+  if (user == null) return set;
+  final styles = [
+    for (final s in set.styles)
+      if (userMayUseStyle(user, s.type, s.appearance)) s,
+  ];
+  if (styles.isEmpty) return null;
+  return styles.length == set.styles.length
+      ? set
+      : WidgetStyleSet(
+          id: set.id,
+          name: set.name,
+          styles: styles,
+          skipped: set.skipped,
+          user: user,
+        );
+}
+
 class WidgetLibrary {
   const WidgetLibrary._(
     this.widgets,
@@ -207,7 +230,9 @@ class WidgetLibrary {
       ],
       [
         for (final s in json['styleSets'] as List)
-          WidgetStyleSet.fromJson(Map<String, dynamic>.from(s as Map)),
+          ?_onlyOwnLooks(
+            WidgetStyleSet.fromJson(Map<String, dynamic>.from(s as Map)),
+          ),
       ],
       [
         for (final c in json['clockSets'] as List? ?? const [])

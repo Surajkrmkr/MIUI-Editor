@@ -1,0 +1,53 @@
+{
+  "id": "huge-hour-small-minute",
+  "name": "Huge hour, small minute",
+  "archetype": "A",
+  "band": "top",
+  "side": "centre",
+  "suits": "Bold or poster-like art; works when one big shape reads better than two equal numbers",
+  "users": ["*"],
+  "params": {
+    "scale": { "default": 4.0, "min": 2.8, "max": 4.6, "note": "Hour size" },
+    "minScale": {
+      "default": "=0.45*scale",
+      "min": 1.0,
+      "max": 3.0,
+      "note": "Minute size"
+    },
+    "y": {
+      "default": -150,
+      "min": -215,
+      "max": -80,
+      "note": "Centre of the hour digits"
+    },
+    "gap": {
+      "default": 12,
+      "min": 4,
+      "max": 30,
+      "note": "Space between hour and minute"
+    }
+  },
+  "derived": { "h": "=17*scale", "h2": "=17*minScale", "w": "=h+gap+h2" },
+  "elements": [
+    { "type": "hourClock", "dx": "=-w/2+h/2", "dy": "=y", "scale": "=scale" },
+    {
+      "type": "minClock",
+      "dx": "=w/2-h2/2",
+      "dy": "=y+h/2-h2/2",
+      "scale": "=minScale"
+    },
+    {
+      "type": "dateTimeText1",
+      "dy": "=y+h/2+16",
+      "fontSize": 11,
+      "text": "EEEE · d MMM"
+    }
+  ],
+  "anchors": {
+    "left": "=-w/2",
+    "right": "=w/2",
+    "centre": 0,
+    "row_below": "=y+h/2+36",
+    "row_above": "=y-h/2-16"
+  }
+}

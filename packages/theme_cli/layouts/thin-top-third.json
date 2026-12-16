@@ -1,0 +1,42 @@
+{
+  "id": "thin-top-third",
+  "name": "Thin one-line clock in the top third",
+  "archetype": "C",
+  "band": "top",
+  "side": "centre",
+  "suits": "Busy art where giant digits would hide the subject; a small calm strip at the top",
+  "users": ["*"],
+  "params": {
+    "scale": { "default": 2.4, "min": 1.8, "max": 3.0, "note": "Clock size" },
+    "y": {
+      "default": -200,
+      "min": -215,
+      "max": -150,
+      "note": "Centre of the digits"
+    },
+    "spread": {
+      "default": "=22*scale",
+      "min": 30,
+      "max": 80,
+      "note": "Hour at -spread, minute at +spread"
+    }
+  },
+  "derived": { "h": "=17*scale" },
+  "elements": [
+    { "type": "hourClock", "dx": "=-spread", "dy": "=y", "scale": "=scale" },
+    { "type": "minClock", "dx": "=spread", "dy": "=y", "scale": "=scale" },
+    {
+      "type": "dateTimeText1",
+      "dy": "=y+h/2+14",
+      "fontSize": 10,
+      "text": "EEE · d MMM"
+    }
+  ],
+  "anchors": {
+    "left": "=-spread-0.5*h",
+    "right": "=spread+0.5*h",
+    "centre": 0,
+    "row_below": "=y+h/2+30",
+    "row_above": "=y-h/2-16"
+  }
+}

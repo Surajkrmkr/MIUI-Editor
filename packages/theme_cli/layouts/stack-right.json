@@ -1,0 +1,56 @@
+{
+  "id": "stack-right",
+  "name": "Stacked digits on the right, date column beside",
+  "archetype": "B",
+  "band": "top",
+  "side": "right",
+  "suits": "A subject on the left or low; a calm right column",
+  "users": ["*"],
+  "params": {
+    "scale": { "default": 3.3, "min": 2.4, "max": 4.2, "note": "Clock size" },
+    "y": {
+      "default": -205,
+      "min": -215,
+      "max": -120,
+      "note": "Centre of the hour row"
+    },
+    "dxc": {
+      "default": 52,
+      "min": 25,
+      "max": 75,
+      "note": "Centre of the digit column"
+    },
+    "gap": {
+      "default": 12,
+      "min": 4,
+      "max": 30,
+      "note": "Space between the two rows"
+    }
+  },
+  "derived": { "h": "=17*scale", "pitch": "=h+gap" },
+  "elements": [
+    { "type": "hourClock", "dx": "=dxc", "dy": "=y", "scale": "=scale" },
+    { "type": "minClock", "dx": "=dxc", "dy": "=y+pitch", "scale": "=scale" },
+    {
+      "type": "dateTimeText1",
+      "dx": "=dxc-0.5*h-32",
+      "dy": "=y+pitch/2-9",
+      "fontSize": 12,
+      "text": "EEE"
+    },
+    {
+      "type": "dateTimeText2",
+      "dx": "=dxc-0.5*h-32",
+      "dy": "=y+pitch/2+9",
+      "fontSize": 10,
+      "text": "d MMM"
+    }
+  ],
+  "anchors": {
+    "left": "=dxc-0.5*h",
+    "right": "=dxc+0.5*h",
+    "centre": "=dxc",
+    "row_below": "=y+pitch+h/2+22",
+    "row_above": "=y-h/2-16"
+  }
+}

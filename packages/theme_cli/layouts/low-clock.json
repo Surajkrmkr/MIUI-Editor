@@ -1,0 +1,42 @@
+{
+  "id": "low-clock",
+  "name": "Low clock in the bottom third",
+  "archetype": "A",
+  "band": "bottom",
+  "side": "centre",
+  "suits": "A subject or busy detail in the top half and a calm bottom third; keep clear of the unlock at the bottom",
+  "users": ["*"],
+  "params": {
+    "scale": { "default": 3.0, "min": 2.0, "max": 4.0, "note": "Clock size" },
+    "y": {
+      "default": 110,
+      "min": 30,
+      "max": 170,
+      "note": "Centre of the digits"
+    },
+    "spread": {
+      "default": "=22*scale",
+      "min": 30,
+      "max": 100,
+      "note": "Hour at -spread, minute at +spread"
+    }
+  },
+  "derived": { "h": "=17*scale" },
+  "elements": [
+    {
+      "type": "dateTimeText1",
+      "dy": "=y-h/2-16",
+      "fontSize": 11,
+      "text": "EEE · d MMM"
+    },
+    { "type": "hourClock", "dx": "=-spread", "dy": "=y", "scale": "=scale" },
+    { "type": "minClock", "dx": "=spread", "dy": "=y", "scale": "=scale" }
+  ],
+  "anchors": {
+    "left": "=-spread-0.5*h",
+    "right": "=spread+0.5*h",
+    "centre": 0,
+    "row_below": "=y+h/2+22",
+    "row_above": "=y-h/2-34"
+  }
+}

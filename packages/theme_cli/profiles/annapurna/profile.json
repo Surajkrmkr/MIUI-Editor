@@ -1,0 +1,12 @@
+{
+  "user": "annapurna",
+  "status": "provisional",
+  "summary": "Hand-drawn and festive (fonts and lanes still to be confirmed)",
+  "lanes": {},
+  "shortcuts": { "allowed": ["galleryIcon"], "max": 1 },
+  "clock": {
+    "glass": false,
+    "textures": [],
+    "materials": []
+  }
+}

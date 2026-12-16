@@ -1,0 +1,16 @@
+{
+  "user": "piyush",
+  "status": "complete",
+  "summary": "Cinematic realism: glass, photographic, restrained, instrument-like",
+  "lanes": {
+    "iconShapes": ["square", "pill"],
+    "iconEffects": ["liquidGlass", "glass", "spotlight"],
+    "iconTextures": ["brushedMetal", "concrete", "waves"]
+  },
+  "shortcuts": { "allowed": ["settingIcon", "cameraIcon"], "max": 2 },
+  "clock": {
+    "glass": true,
+    "textures": ["grain", "marble", "concrete", "brushedMetal"],
+    "materials": []
+  }
+}

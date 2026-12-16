@@ -1,5 +1,6 @@
 import '../lockscreen/design_profile.dart';
 import '../spec/theme_spec.dart';
+import 'theme_users.dart';
 
 /// Where things go on a lockscreen and in which units; the layout in
 /// [baseSpec] follows it.
@@ -33,7 +34,7 @@ Map<String, Object?> baseSpec({
   if (week != null || folder != null)
     'workspace': {'week': ?week, 'folder': ?folder},
   'wallpaper': {'home': wallpaper ?? 'WALLPAPER.jpg'},
-  'icons': {'pack': 'u7'},
+  'icons': {'pack': themeIconPacks[user] ?? 'u7'},
   'lockscreen': {'bgAlpha': 0.25, 'elements': baseElements()},
 };
 

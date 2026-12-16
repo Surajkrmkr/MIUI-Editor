@@ -1,0 +1,57 @@
+{
+  "id": "poster",
+  "name": "Poster: day name, time, rule, date",
+  "archetype": "A",
+  "band": "top",
+  "side": "centre",
+  "suits": "Print, comic, folk or mid-century art with a calm top third and room for four lines",
+  "users": ["*"],
+  "params": {
+    "scale": { "default": 3.0, "min": 2.2, "max": 4.0, "note": "Clock size" },
+    "y": {
+      "default": -140,
+      "min": -190,
+      "max": -90,
+      "note": "Centre of the digits"
+    },
+    "spread": {
+      "default": "=22*scale",
+      "min": 30,
+      "max": 100,
+      "note": "Hour at -spread, minute at +spread"
+    },
+    "dayScale": {
+      "default": 1.1,
+      "min": 0.8,
+      "max": 2.0,
+      "note": "Size of the day name"
+    }
+  },
+  "derived": { "h": "=17*scale", "w": "=2*spread+h" },
+  "elements": [
+    { "type": "weekClock", "dy": "=y-h/2-12", "scale": "=dayScale" },
+    { "type": "hourClock", "dx": "=-spread", "dy": "=y", "scale": "=scale" },
+    { "type": "minClock", "dx": "=spread", "dy": "=y", "scale": "=scale" },
+    {
+      "type": "rectangleShape",
+      "dy": "=y+h/2+10",
+      "width": "=w*3.9",
+      "height": 6,
+      "radius": 3,
+      "colorSecondary": "#CCFFFFFF"
+    },
+    {
+      "type": "dateTimeText1",
+      "dy": "=y+h/2+26",
+      "fontSize": 11,
+      "text": "d MMMM yyyy"
+    }
+  ],
+  "anchors": {
+    "left": "=-w/2",
+    "right": "=w/2",
+    "centre": 0,
+    "row_below": "=y+h/2+44",
+    "row_above": "=y-h/2-30"
+  }
+}

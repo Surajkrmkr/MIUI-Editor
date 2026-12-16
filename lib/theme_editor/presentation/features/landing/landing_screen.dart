@@ -40,6 +40,7 @@ class _LandingScreenState extends ConsumerState<LandingScreen> {
       ..loadPreviewWalls('1');
     ref.read(tagProvider.notifier).load();
     ref.read(fontListProvider);
+    ref.read(allApiFontListsProvider);
   }
 
   Future<void> _openSpec() async {
@@ -137,7 +138,8 @@ class _LandingScreenState extends ConsumerState<LandingScreen> {
                 );
               },
               child: Tooltip(
-                message: 'Switch Creator Profile (${activeProfile.displayName})',
+                message:
+                    'Switch Creator Profile (${activeProfile.displayName})',
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,

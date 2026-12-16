@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../profile_pack.dart';
 import '../root_config.dart';
 import '../sidecar.dart';
 
@@ -40,6 +41,23 @@ class ThemeToolContext {
       if (File(inProject).existsSync()) return inProject;
     }
     return root?.rulesFile;
+  }
+
+  /// The folder holding Rules.md, `profiles/` and `rules/`.
+  String? get rulesDir {
+    final file = rulesFile;
+    return file == null ? null : p.dirname(file);
+  }
+
+  /// The lane pack of [user]; null when there is none or it can't be read.
+  ProfilePack? profilePack(String user) {
+    final dir = rulesDir;
+    if (dir == null) return null;
+    try {
+      return ProfilePack.load(dir, user);
+    } on Object {
+      return null;
+    }
   }
 
   /// Renders share one Flutter project, and two at once collide in its build

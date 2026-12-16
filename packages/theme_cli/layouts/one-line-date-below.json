@@ -1,0 +1,42 @@
+{
+  "id": "one-line-date-below",
+  "name": "One line, date under",
+  "archetype": "A",
+  "band": "top",
+  "side": "centre",
+  "suits": "A calm band across the top third with empty space under the digits for a widget row",
+  "users": ["*"],
+  "params": {
+    "scale": { "default": 3.0, "min": 2.0, "max": 4.4, "note": "Clock size" },
+    "y": {
+      "default": -145,
+      "min": -215,
+      "max": -80,
+      "note": "Centre of the digits (dy)"
+    },
+    "spread": {
+      "default": "=22*scale",
+      "min": 30,
+      "max": 110,
+      "note": "Hour at -spread, minute at +spread"
+    }
+  },
+  "derived": { "h": "=17*scale" },
+  "elements": [
+    { "type": "hourClock", "dx": "=-spread", "dy": "=y", "scale": "=scale" },
+    { "type": "minClock", "dx": "=spread", "dy": "=y", "scale": "=scale" },
+    {
+      "type": "dateTimeText1",
+      "dy": "=y+h/2+16",
+      "fontSize": 11,
+      "text": "EEEE · d MMMM"
+    }
+  ],
+  "anchors": {
+    "left": "=-spread-0.5*h",
+    "right": "=spread+0.5*h",
+    "centre": 0,
+    "row_below": "=y+h/2+36",
+    "row_above": "=y-h/2-16"
+  }
+}

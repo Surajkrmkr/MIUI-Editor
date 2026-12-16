@@ -1,0 +1,18 @@
+{
+  "user": "suraj",
+  "status": "complete",
+  "summary": "Minimal: own digital, analog, calendar, weather, battery and shortcut sets; clock fonts from the OFL catalog",
+  "lanes": {
+    "iconShapes": ["squircle", "circle", "leaf", "clover", "scallop", "arch"],
+    "iconEffects": ["gloss", "softUi", "chrome", "aurora"],
+    "iconTextures": ["grain", "linen", "grid", "marble", "topographic", "paper"]
+  },
+  "iconPacks": ["u1"],
+  "shortcuts": { "allowed": [], "max": 0, "setPreferred": true },
+  "unlock": { "extra": ["tapToUnlock", "slideToUnlock"] },
+  "clock": {
+    "glass": true,
+    "textures": ["dots"],
+    "materials": []
+  }
+}

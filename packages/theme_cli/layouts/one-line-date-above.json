@@ -1,0 +1,47 @@
+{
+  "id": "one-line-date-above",
+  "name": "One line, date above",
+  "archetype": "A",
+  "band": "top",
+  "side": "centre",
+  "suits": "A calm band across the top third; the default giant-digits layout",
+  "users": ["*"],
+  "params": {
+    "scale": {
+      "default": 3.2,
+      "min": 2.0,
+      "max": 4.4,
+      "note": "Clock size; one digit is about 17 units tall per 1.0"
+    },
+    "y": {
+      "default": -150,
+      "min": -215,
+      "max": -80,
+      "note": "Centre of the digits (dy)"
+    },
+    "spread": {
+      "default": "=22*scale",
+      "min": 30,
+      "max": 110,
+      "note": "Hour and minute sit at -spread and +spread; wide fonts need about 24*scale, condensed 16*scale"
+    }
+  },
+  "derived": { "h": "=17*scale" },
+  "elements": [
+    { "type": "hourClock", "dx": "=-spread", "dy": "=y", "scale": "=scale" },
+    { "type": "minClock", "dx": "=spread", "dy": "=y", "scale": "=scale" },
+    {
+      "type": "dateTimeText1",
+      "dy": "=y-h/2-16",
+      "fontSize": 11,
+      "text": "EEE · d MMM"
+    }
+  ],
+  "anchors": {
+    "left": "=-spread-0.5*h",
+    "right": "=spread+0.5*h",
+    "centre": 0,
+    "row_below": "=y+h/2+22",
+    "row_above": "=y-h/2-16"
+  }
+}

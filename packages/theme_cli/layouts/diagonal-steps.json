@@ -1,0 +1,49 @@
+{
+  "id": "diagonal-steps",
+  "name": "Diagonal steps: hour high left, minute low right",
+  "archetype": "A",
+  "band": "top",
+  "side": "centre",
+  "suits": "Dynamic or architectural art with a diagonal; needs calm space on both the upper left and the lower right of the clock",
+  "users": ["*"],
+  "params": {
+    "scale": { "default": 3.2, "min": 2.4, "max": 4.0, "note": "Clock size" },
+    "y": {
+      "default": -175,
+      "min": -215,
+      "max": -110,
+      "note": "Centre of the hour digits"
+    },
+    "spread": {
+      "default": "=17*scale",
+      "min": 28,
+      "max": 80,
+      "note": "Hour at -spread, minute at +spread"
+    },
+    "drop": {
+      "default": "=16*scale",
+      "min": 20,
+      "max": 90,
+      "note": "How far the minute sits below the hour"
+    }
+  },
+  "derived": { "h": "=17*scale" },
+  "elements": [
+    {
+      "type": "dateTimeText1",
+      "dx": "=-spread",
+      "dy": "=y-h/2-16",
+      "fontSize": 11,
+      "text": "EEE · d MMM"
+    },
+    { "type": "hourClock", "dx": "=-spread", "dy": "=y", "scale": "=scale" },
+    { "type": "minClock", "dx": "=spread", "dy": "=y+drop", "scale": "=scale" }
+  ],
+  "anchors": {
+    "left": "=-spread-0.5*h",
+    "right": "=spread+0.5*h",
+    "centre": 0,
+    "row_below": "=y+drop+h/2+22",
+    "row_above": "=y-h/2-34"
+  }
+}

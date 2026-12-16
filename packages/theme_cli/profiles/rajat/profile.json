@@ -1,0 +1,16 @@
+{
+  "user": "rajat",
+  "status": "complete",
+  "summary": "Dark, abstract, future: neon, HUD, chrome, glowing",
+  "lanes": {
+    "iconShapes": ["hexagon", "pentagon", "diamond", "shield"],
+    "iconEffects": ["neon", "holographic"],
+    "iconTextures": ["carbonFiber", "glitter"]
+  },
+  "shortcuts": { "allowed": [], "max": 0, "setPreferred": true },
+  "clock": {
+    "glass": false,
+    "textures": ["glitter"],
+    "materials": []
+  }
+}
