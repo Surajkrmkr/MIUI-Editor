@@ -3,6 +3,7 @@ name: Miui Theme Editor Build Generation For Windows
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -24,7 +25,12 @@ jobs:
         run: flutter config --enable-windows-desktop
       - name: Flutter Build Release for Windows
         shell: bash
-        run: flutter build windows --release --build-name="${GITHUB_REF_NAME#v}"
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            flutter build windows --release --build-name="${GITHUB_REF_NAME#v}"
+          else
+            flutter build windows --release
+          fi
       - name: Archive Release
         uses: thedoctor0/zip-release@master
         with:

@@ -25,3 +25,5 @@ Local fonts support previews, selection, frequent fonts, saved designs, and
 exports without a network request. Saved designs reference the original files,
 so keep them in place. To use a design on another computer, copy its fonts and
 select them from their new location.
+
+<!-- CI trigger: v1.5.2 -->
