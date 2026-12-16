@@ -35,6 +35,13 @@ target 'Runner' do
   $FirebaseSDKVersion = '11.4.0'
 
   flutter_install_all_macos_pods File.dirname(File.realpath(__FILE__))
+
+  # download.onnxruntime.ai serves the wrong TLS certificate
+  # (microsoft/onnxruntime#34408), so fetch the same archives from this repo's
+  # deps branch. Remove, with macos/vendor, once that host is fixed or when
+  # upgrading flutter_onnxruntime.
+  pod 'onnxruntime-c', :podspec => 'vendor/onnxruntime-c.podspec.json'
+  pod 'onnxruntime-objc', :podspec => 'vendor/onnxruntime-objc.podspec.json'
 end
 
 post_install do |installer|

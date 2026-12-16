@@ -179,6 +179,8 @@ DEPENDENCIES:
   - local_auth_darwin (from `Flutter/ephemeral/.symlinks/plugins/local_auth_darwin/darwin`)
   - media_kit_libs_macos_video (from `Flutter/ephemeral/.symlinks/plugins/media_kit_libs_macos_video/macos`)
   - media_kit_video (from `Flutter/ephemeral/.symlinks/plugins/media_kit_video/macos`)
+  - onnxruntime-c (from `vendor/onnxruntime-c.podspec.json`)
+  - onnxruntime-objc (from `vendor/onnxruntime-objc.podspec.json`)
   - package_info_plus (from `Flutter/ephemeral/.symlinks/plugins/package_info_plus/macos`)
   - screen_retriever_macos (from `Flutter/ephemeral/.symlinks/plugins/screen_retriever_macos/macos`)
   - shared_preferences_foundation (from `Flutter/ephemeral/.symlinks/plugins/shared_preferences_foundation/darwin`)
@@ -209,8 +211,6 @@ SPEC REPOS:
     - GTMAppAuth
     - GTMSessionFetcher
     - nanopb
-    - onnxruntime-c
-    - onnxruntime-objc
     - PromisesObjC
     - PromisesSwift
 
@@ -241,6 +241,10 @@ EXTERNAL SOURCES:
     :path: Flutter/ephemeral/.symlinks/plugins/media_kit_libs_macos_video/macos
   media_kit_video:
     :path: Flutter/ephemeral/.symlinks/plugins/media_kit_video/macos
+  onnxruntime-c:
+    :podspec: vendor/onnxruntime-c.podspec.json
+  onnxruntime-objc:
+    :podspec: vendor/onnxruntime-objc.podspec.json
   package_info_plus:
     :path: Flutter/ephemeral/.symlinks/plugins/package_info_plus/macos
   screen_retriever_macos:
@@ -293,8 +297,8 @@ SPEC CHECKSUMS:
   media_kit_libs_macos_video: 85a23e549b5f480e72cae3e5634b5514bc692f65
   media_kit_video: fa6564e3799a0a28bff39442334817088b7ca758
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
-  onnxruntime-c: 1cf87aaca94f53ab33bb9729104ec0a5b88291e9
-  onnxruntime-objc: f98b9629e1f78020afc354e33a5afd947654c76d
+  onnxruntime-c: 2a65949f11c568dfaaadef09d7635cdb8a157b00
+  onnxruntime-objc: 52b12436081657396cc3df4a792ceda865258ebd
   package_info_plus: f0052d280d17aa382b932f399edf32507174e870
   PromisesObjC: 752c3227f599e3467650e47ea36f433eeb10c273
   PromisesSwift: 217dea0fd5d2ad65222a109c48698add13cc1c5b
@@ -308,6 +312,6 @@ SPEC CHECKSUMS:
   window_manager: b729e31d38fb04905235df9ea896128991cad99e
   workmanager_apple: 573f1503f9752eadd70a35bb478dfd2a103c4d18
 
-PODFILE CHECKSUM: e118f9c939dba198d916cfd3812fbccf0f36edae
+PODFILE CHECKSUM: b01618dda491ed05dea4b594e4a0031ce1b6ee9f
 
 COCOAPODS: 1.17.0
