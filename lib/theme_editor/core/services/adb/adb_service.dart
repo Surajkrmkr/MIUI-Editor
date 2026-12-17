@@ -37,7 +37,7 @@ class AdbService {
         '$themeManagerPackage/.ApplyThemeForScreenshot2',
         '$themeManagerPackage/$themeManagerPackage.ApplyThemeForScreenshot2',
       ],
-      extras: {..._baseExtras, 'ver2_step': 'ver2_step_init'},
+      extras: {..._baseExtras, 'ver2_step': 'ver2_step_apply'},
     ),
     ApplyActivity(
       component:

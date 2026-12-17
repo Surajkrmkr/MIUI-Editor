@@ -36,6 +36,9 @@ import 'wall_rio/application/providers/router_provider.dart';
 // ── BuffyWalls CMS imports ────────────────────────────────────────────────────
 import 'buffy_walls/presentation/screens/buffy_dashboard_screen.dart';
 
+// ── MTZ Utility imports ───────────────────────────────────────────────────────
+import 'mtz_utility/presentation/pages/mtz_utility_page.dart';
+
 // =============================================================================
 
 void main() async {
@@ -193,6 +196,15 @@ final List<_AppEntry> _apps = [
     bgImageDark: 'assets/images/buffywalls.png',
     bgImageLight: 'assets/images/buffywalls_light.png',
     builder: () => const _BuffyWallsCMSApp(),
+  ),
+  _AppEntry(
+    title: 'MTZ Utility',
+    subtitle: 'Drop · Pack · Apply',
+    icon: Icons.inventory_2_rounded,
+    color: AppColors.purplePrimary,
+    bgImageDark: 'assets/images/mtz_utility.png',
+    bgImageLight: 'assets/images/mtz_utility_light.png',
+    builder: () => const _MtzUtilityApp(),
   ),
 ];
 
@@ -623,6 +635,25 @@ class _BuffyWallsCMSApp extends ConsumerWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       home: const BuffyDashboardScreen(),
+    );
+  }
+}
+
+// ── MTZ Utility ───────────────────────────────────────────────────────────────
+
+class _MtzUtilityApp extends ConsumerWidget {
+  const _MtzUtilityApp();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeModeProvider);
+    return MaterialApp(
+      title: 'MTZ Utility',
+      debugShowCheckedModeBanner: false,
+      themeMode: themeMode,
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      home: const MtzUtilityPage(),
     );
   }
 }
